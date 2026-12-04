@@ -73,7 +73,7 @@
     ink.font = 'bold 115px monospace';
     ink.textAlign = 'center';
     ink.textBaseline = 'alphabetic';
-    ink.fillStyle = '#172a3d';
+    ink.fillStyle = '#ffffff';
     ink.strokeStyle = ink.fillStyle;
     ink.lineWidth = 2.5;
     ink.lineJoin = 'round';
@@ -88,15 +88,56 @@
     const texture = new THREE.CanvasTexture(lettering);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const labelMaterial = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
+    const labelMaterial = new THREE.MeshBasicMaterial({ map: texture, color: 0x172a3d, transparent: true, depthWrite: false });
     const labelWidth = spreaderWidth * 0.9;
-    const labelGeometry = new THREE.PlaneGeometry(labelWidth, labelWidth * lettering.height / lettering.width);
-    for (let face = 0; face < 4; face++) {
-      const label = new THREE.Mesh(labelGeometry, labelMaterial);
-      label.rotation.y = face * Math.PI / 2;
-      label.position.y = layerThickness / 2;
-      label.translateZ(spreaderWidth / 2 + 0.002);
-      spreader.add(label);
+    const glyphWidth = labelWidth / word.length;
+    const glyphHeight = labelWidth * lettering.height / lettering.width;
+    const glyphs = Array.from(word, (_, index) => {
+      const geometry = new THREE.PlaneGeometry(glyphWidth, glyphHeight);
+      const uv = geometry.attributes.uv;
+      for (let v = 0; v < uv.count; v++) uv.setX(v, (index + uv.getX(v)) / word.length);
+      const faces = [];
+      for (let face = 0; face < 4; face++) {
+        const label = new THREE.Mesh(geometry, labelMaterial);
+        label.rotation.y = face * Math.PI / 2;
+        label.position.y = layerThickness / 2;
+        label.translateZ(spreaderWidth / 2 + 0.002);
+        label.translateX((index + 0.5) * glyphWidth - labelWidth / 2);
+        spreader.add(label);
+        faces.push(label);
+      }
+      const falling = new THREE.Mesh(geometry, labelMaterial.clone());
+      falling.quaternion.copy(camera.quaternion);
+      falling.material.depthTest = false;
+      falling.renderOrder = 1;
+      scene.add(falling);
+      return { faces, falling, release: 0 };
+    });
+    const cameraUp = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+    const startPoint = new THREE.Vector3();
+    const endPoint = new THREE.Vector3();
+    function placeLetters() {
+      for (const [index, glyph] of glyphs.entries()) {
+        const start = 0.08 + (word.length - index - 1) * 0.075;
+        const release = THREE.MathUtils.smoothstep(pose.progress, start, start + 0.30);
+        if (!release && !glyph.release) {
+          glyph.falling.visible = false;
+          continue;
+        }
+        if (!glyph.release || !glyph.origin) {
+          chip.updateWorldMatrix(true, true);
+          const facing = Math.atan2(camera.position.x, camera.position.z) - chip.rotation.y;
+          const side = THREE.MathUtils.euclideanModulo(Math.round(facing / (Math.PI / 2)), 4);
+          glyph.origin = glyph.faces[side];
+        }
+        for (const face of glyph.faces) face.visible = release === 0;
+        glyph.falling.visible = release > 0;
+        glyph.release = release;
+        glyph.origin.getWorldPosition(startPoint);
+        endPoint.copy(cameraUp).multiplyScalar(chip.position.y * cameraUp.y - 1.48 - index * 0.86);
+        glyph.falling.position.lerpVectors(startPoint, endPoint, release);
+        glyph.falling.scale.setScalar(1 + 3.4 * release);
+      }
     }
 
     // Six contacts per edge. Trace geometry stays fixed to the substrate.
@@ -128,16 +169,21 @@
     function draw() {
       const t = pose.progress;
       const ease = THREE.MathUtils.smoothstep;
-      chip.position.y = -0.23 - 0.55 * ease(t, 0, 1);
+      chip.position.y = -0.23 + 0.96 * ease(t, 0, 1);
       spreader.position.y = 0.29 + 0.76 * ease(t, 0.18, 1);
       die.position.y = spreader.position.y + layerThickness + 0.01 + 0.85 * ease(t, 0, 0.84);
       // Frame the assembled chip tightly, leaving room for the lifted die and outer pins.
       const aspect = stage.clientWidth / stage.clientHeight;
-      const halfHeight = Math.max(1.48 + 0.60 * ease(t, 0, 1), (1.94 + 0.46 * ease(t, 0.28, 0.965)) / aspect);
+      placeLetters();
+      const wordDepth = glyphs.reduce((depth, { falling }) => falling.visible
+        ? Math.max(depth, camera.position.dot(cameraUp) - falling.position.dot(cameraUp) + glyphHeight * falling.scale.y / 2)
+        : depth, 0);
+      const halfHeight = Math.max(wordDepth / 3, 1.48 + 2.05 * ease(t, 0, 0.85), (1.94 + 0.46 * ease(t, 0.28, 0.965)) / aspect);
       camera.left = -halfHeight * aspect;
       camera.right = halfHeight * aspect;
       camera.top = halfHeight;
-      camera.bottom = -halfHeight;
+      // Reserve a second stage-height below the chip for the vertical word.
+      camera.bottom = -3 * halfHeight;
       camera.updateProjectionMatrix();
       for (let edge = 0; edge < 4; edge++) {
         pin.rotation.y = edge * Math.PI / 2;
@@ -176,15 +222,20 @@
       if (!positionFrame) positionFrame = requestAnimationFrame(positionCanvas);
     }
     function resize() {
-      renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+      renderer.setSize(stage.clientWidth, stage.clientHeight * 2, false);
       canvas.style.width = stage.clientWidth + 'px';
-      canvas.style.height = stage.clientHeight + 'px';
+      canvas.style.height = stage.clientHeight * 2 + 'px';
       positionCanvas();
       draw();
     }
+    function updateLetterInk() {
+      for (const { falling } of glyphs) falling.material.color.set(style.getPropertyValue('--text').trim());
+    }
+    updateLetterInk();
     resize();
     new MutationObserver(() => {
       red.color.set(style.getPropertyValue('--red').trim());
+      updateLetterInk();
       draw();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     document.body.append(canvas);
@@ -197,6 +248,7 @@
     function turn(time) {
       if (lastTurnTime !== undefined) {
         chip.rotation.y += Math.min(time - lastTurnTime, 100) * Math.PI * 2 / 48000;
+        placeLetters();
         renderer.render(scene, camera);
       }
       lastTurnTime = time;

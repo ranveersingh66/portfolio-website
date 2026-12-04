@@ -262,3 +262,16 @@ footer { font-size: .75rem; padding-block: 2rem; }
   .masthead nav { gap: .75rem; }
   footer { flex-wrap: wrap; }
 }
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :root {
+    --cursor-rest: url("pictures/cursor-light-default.png") 16 16, auto;
+    --cursor-active: url("pictures/cursor-light-hover.png") 16 16, pointer;
+    cursor: var(--cursor-rest);
+  }
+  :root[data-theme="dark"] {
+    --cursor-rest: url("pictures/cursor-dark-default.png") 16 16, auto;
+    --cursor-active: url("pictures/cursor-dark-hover.png") 16 16, pointer;
+  }
+  :root :is(a[href], button, .project) { cursor: var(--cursor-active); }
+  input, textarea, [contenteditable="true"] { cursor: text; }
+}
