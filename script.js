@@ -330,6 +330,21 @@
     }
   }
 
+  const skillKeys = document.querySelectorAll('.skill-key');
+  const skillDetail = document.getElementById('skill-detail');
+  for (const key of skillKeys) {
+    key.addEventListener('click', () => {
+      if (key.getAttribute('aria-pressed') === 'true') return;
+      for (const item of skillKeys) item.setAttribute('aria-pressed', String(item === key));
+      skillDetail.querySelector('strong').textContent = key.querySelector('span').textContent;
+      skillDetail.querySelector('span').textContent = key.dataset.description;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        skillDetail.animate([{ opacity: 0.3, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 220, easing: 'ease-out' });
+      }
+    });
+  }
+
   function trackBorders() {
     const controller = new AbortController();
     for (const project of document.querySelectorAll('.project')) {
@@ -377,6 +392,12 @@
     const animations = gsap?.context(() => {
       animateHeadings();
       animateWork();
+      if (ScrollTrigger) {
+        gsap.from(skillKeys, {
+          y: 16, opacity: 0.4, stagger: 0.045, duration: 0.38, clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.skill-keys', start: 'top 95%', once: true }
+        });
+      }
     });
     return () => {
       animations?.revert();

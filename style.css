@@ -235,6 +235,52 @@ main > section + section, footer { border-top: 1px solid var(--line); padding-bl
 .preview { position: relative; flex: 1; min-height: 7rem; overflow: hidden; border-bottom: 1px solid var(--line); }
 .project-tall .preview { min-height: 13rem; }
 .preview img { position: absolute; height: 100%; object-position: top center; }
+.skill-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.15rem .85rem;
+  margin-block: clamp(2rem, 4vw, 3.5rem) 2rem;
+}
+.skill-key {
+  display: grid;
+  justify-items: center;
+  gap: .8rem;
+  padding: clamp(1.2rem, 2vw, 1.8rem) 0;
+  color: var(--text);
+  background: light-dark(#f6f9fb, #192533);
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  box-shadow: 0 5px var(--line);
+  font: .9rem var(--mono);
+  cursor: pointer;
+}
+.skill-key svg { width: clamp(2rem, 4vw, 3rem); height: auto; }
+.skill-key[aria-pressed="true"], .skill-key:active {
+  background: light-dark(#e3f3ff, #142d40);
+  border-color: var(--sky);
+  box-shadow: 0 1px var(--sky);
+  translate: 0 4px;
+}
+#skill-detail {
+  border-top: 1px solid var(--line);
+  padding-top: 1.4rem;
+  min-height: 5rem;
+  color: var(--text);
+  font-size: 1.125rem;
+}
+#skill-detail strong { margin-right: .5rem; color: var(--link); font: 500 1rem var(--mono); }
+@media (prefers-reduced-motion: no-preference) {
+  .skill-key { transition: translate .18s, box-shadow .18s, background-color .18s, border-color .18s; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .skill-key[aria-pressed="false"]:hover:not(:active) { translate: 0 -3px; box-shadow: 0 8px var(--line); border-color: var(--sky); }
+}
+@media (max-width: 650px) {
+  .skill-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .95rem .5rem; }
+  .skill-key { font-size: clamp(.72rem, 3vw, .85rem); padding-block: 1rem; }
+  .skill-key:last-child { grid-column: 2; }
+  #skill-detail { font-size: 1rem; min-height: 7rem; }
+}
 .spread { display: grid; grid-template-columns: 1fr 1.25fr; gap: 5%; }
 .spread h3 { margin: 2rem 0 .5rem; }
 .spread h2 + p { margin-block: 1rem; max-width: 40ch; }
