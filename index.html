@@ -7,6 +7,8 @@
   <meta name="description" content="Ranveersingh Pawar’s portfolio of web applications, automation projects and independent experiments.">
   <title>Ranveersingh Pawar — Portfolio</title>
   <script src="theme.js"></script>
+  <link rel="preload" href="script.js" as="script">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.175.0/build/three.module.min.js">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700;800&display=swap">
@@ -15,9 +17,48 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
-  <script defer src="script.js"></script>
 </head>
 <body id="home">
+  <dialog class="boot" aria-label="Ranveersingh Pawar’s portfolio introduction" autofocus>
+    <div class="boot-bar">
+      <span class="wordmark">rp<span>.</span></span>
+      <span>~/portfolio</span>
+      <button type="button" aria-keyshortcuts="Escape">Skip intro <kbd>Esc</kbd></button>
+    </div>
+    <div class="boot-scene" aria-hidden="true">
+      <div class="terminal">
+        <div class="command typing">❯ <span></span></div>
+        <strong>Ranveersingh<br>Pawar<span class="accent">.</span></strong>
+        <div class="command launch">❯ <span></span></div>
+      </div>
+      <div class="boot-slot">
+        <!-- Keep the processor visible while Three.js loads or if WebGL is unavailable. -->
+        <svg viewBox="0 0 400 344" fill="#fdfdfe" focusable="false">
+          <g class="boot-base">
+            <path fill="#0074c6" d="M24 204 200 130 376 204v32l-176 74-176-74Z"/>
+            <path fill="#005695" d="M200 278 376 204v32l-176 74Z"/>
+            <path fill="#159eff" d="M24 204 200 130 376 204 200 278Z"/>
+            <path stroke="#dae7f3" stroke-width="20" stroke-dasharray="15 11" fill="none" d="M43 233 187 294 M357 233 213 294"/>
+          </g>
+          <g class="boot-layer">
+            <path fill="#dae4ef" d="M65 153 200 96 335 153v44l-135 57-135-57Z"/>
+            <path fill="#aebdd0" d="M200 210 335 153v44l-135 57Z"/>
+            <path d="M65 153 200 96 335 153 200 210Z"/>
+            <g fill="#192c3f" font-family="monospace" font-size="16" font-weight="bold" letter-spacing="4">
+              <text transform="translate(74 184) skewY(23)">PORTFOLIO</text>
+              <text transform="translate(208 236) skewY(-23)">PORTFOLIO</text>
+            </g>
+          </g>
+          <g class="boot-die">
+            <path fill="#e82e0c" d="M135 62 200 35 265 62v44l-65 27-65-27Z"/>
+            <path fill="#ac1d09" d="M200 89 265 62v44l-65 27Z"/>
+            <path fill="#ff4423" d="M135 62 200 35 265 62 200 89Z"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="boot-status" aria-hidden="true"><span>Terminal</span><span>0%</span></div>
+  </dialog>
   <video class="code-backdrop" aria-hidden="true" muted loop playsinline preload="none"
     poster="pictures/code-scroll-poster.webp" src="pictures/code-scroll.mp4"></video>
   <a class="skip" href="#main">Skip to content</a>
@@ -310,5 +351,6 @@
     </section>
   </main>
   <footer><span>Ranveersingh Pawar</span><button class="motion-control" type="button" hidden>Play background</button><a href="#home">Back to top ↑</a></footer>
+  <script src="script.js"></script>
 </body>
 </html>

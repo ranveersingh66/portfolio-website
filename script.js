@@ -1,10 +1,90 @@
 (() => {
-  const { gsap, ScrollTrigger, Lenis } = window;
+  // Start the terminal while deferred animation libraries load.
+  const ready = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const boot = startBoot();
+
+  function startBoot() {
+    const dialog = document.querySelector('.boot');
+    if (!dialog.showModal || reduced.matches || (location.hash && location.hash !== '#home')) return null;
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (navigation?.type === 'back_forward') return null;
+    const root = document.documentElement;
+    root.style.setProperty('--boot-gutter', (innerWidth - root.clientWidth) + 'px');
+
+    const [prompt, launch] = dialog.querySelectorAll('.command');
+    const name = dialog.querySelector('.terminal strong');
+    const terminal = dialog.querySelector('.terminal');
+    const [status, percent] = dialog.querySelectorAll('.boot-status span');
+    const duration = 4200;
+    const state = { dialog, slot: dialog.querySelector('.boot-slot'), progress: 0, assembly: 0, reveal: 0 };
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    let frame, timeout, resolveBoot;
+    state.finished = new Promise(resolve => { resolveBoot = resolve; });
+    function finish() {
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      events.abort();
+      state.progress = state.assembly = state.reveal = 1;
+      dialog.close();
+      root.style.removeProperty('--boot-gutter');
+      if (!location.hash || location.hash === '#home') window.scrollTo(0, 0);
+      resolveBoot();
+    }
+    dialog.querySelector('button').addEventListener('click', finish, options);
+    dialog.addEventListener('cancel', finish, options);
+    reduced.addEventListener('change', finish, options);
+    window.addEventListener('hashchange', finish, options);
+    window.addEventListener('pagehide', finish, options);
+
+    function ease(value) {
+      const t = Math.min(1, Math.max(0, value));
+      return t * t * (3 - 2 * t);
+    }
+    function type(line, text, elapsed, interval) {
+      const typed = text.slice(0, Math.max(0, Math.floor(elapsed / interval)));
+      if (line.lastElementChild.textContent !== typed) line.lastElementChild.textContent = typed;
+    }
+    function tick() {
+      // Browsers can restore a previous scroll position after the dialog opens.
+      if (scrollY) window.scrollTo(0, 0);
+      const time = performance.now() - start;
+      if (time >= duration) return finish();
+      const progress = state.progress = time / duration;
+      state.reveal = ease((progress - .7) / .3);
+      type(prompt, 'whoami', time, 86);
+      prompt.classList.toggle('typing', time < 605);
+      const identity = ease((time - 560) / 370);
+      name.style.opacity = identity;
+      name.style.transform = `translateY(${(1 - identity) * 10}px)`;
+      launch.style.visibility = time >= 1190 ? 'visible' : 'hidden';
+      launch.classList.toggle('typing', time >= 1190);
+      type(launch, './portfolio', time - 1190, 79);
+      // Clear the terminal before the page text comes through the backdrop.
+      const exit = ease((progress - .7) / .115);
+      terminal.style.transform = `translateY(${-20 * exit}px)`;
+      dialog.style.setProperty('--progress', progress);
+      dialog.style.setProperty('--exit', exit);
+      dialog.style.setProperty('--reveal', ease((progress - .815) / .185));
+      state.assembly = ease((progress - .49) / .34);
+      dialog.style.setProperty('--assembly', state.assembly);
+      const label = progress < .5 ? 'Terminal' : progress < .68 ? 'Assembling processor' : 'Opening portfolio';
+      if (status.textContent !== label) status.textContent = label;
+      percent.textContent = Math.floor(progress * 100) + '%';
+      frame = requestAnimationFrame(tick);
+    }
+    dialog.showModal();
+    dialog.focus({ preventScroll: true });
+    const start = performance.now();
+    timeout = setTimeout(finish, duration);
+    tick();
+    return state;
+  }
 
   function setupBackground() {
     const video = document.querySelector('.code-backdrop');
     const control = document.querySelector('.motion-control');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let playing = !reduced.matches;
 
     function sync() {
@@ -165,20 +245,24 @@
     scene.add(key);
 
     const pose = { progress: 0 };
-    chip.rotation.y = Math.atan2(camera.position.x, camera.position.z);
+    const facing = Math.atan2(camera.position.x, camera.position.z);
+    chip.rotation.y = facing;
     function draw() {
       const t = pose.progress;
       const ease = THREE.MathUtils.smoothstep;
-      chip.position.y = -0.23 + 0.96 * ease(t, 0, 1);
-      spreader.position.y = 0.29 + 0.76 * ease(t, 0.18, 1);
-      die.position.y = spreader.position.y + layerThickness + 0.01 + 0.85 * ease(t, 0, 0.84);
+      // Assembly leaves the lettering attached. Only scrolling releases the letters.
+      const open = boot ? 1 - boot.assembly : 0;
+      chip.position.y = -0.23 + 0.96 * ease(t, 0, 1) - 0.49 * open;
+      spreader.position.y = 0.29 + 0.76 * ease(t, 0.18, 1) + 0.52 * open;
+      die.position.y = spreader.position.y + layerThickness + 0.01 + 0.85 * ease(t, 0, 0.84) + 0.55 * open;
       // Frame the assembled chip tightly, leaving room for the lifted die and outer pins.
       const aspect = stage.clientWidth / stage.clientHeight;
       placeLetters();
       const wordDepth = glyphs.reduce((depth, { falling }) => falling.visible
         ? Math.max(depth, camera.position.dot(cameraUp) - falling.position.dot(cameraUp) + glyphHeight * falling.scale.y / 2)
         : depth, 0);
-      const halfHeight = Math.max(wordDepth / 3, 1.48 + 2.05 * ease(t, 0, 0.85), (1.94 + 0.46 * ease(t, 0.28, 0.965)) / aspect);
+      const halfHeight = Math.max(wordDepth / 3, 1.48 + 0.4 * open + 2.05 * ease(t, 0, 0.85),
+        (1.94 + 0.46 * ease(t, 0.28, 0.965)) / aspect);
       camera.left = -halfHeight * aspect;
       camera.right = halfHeight * aspect;
       camera.top = halfHeight;
@@ -189,7 +273,7 @@
         pin.rotation.y = edge * Math.PI / 2;
         for (let i = 0; i < 6; i++) {
           const start = 0.28 + i * 0.035;
-          const reach = 1.33 + 0.65 * ease(t, start, start + 0.51);
+          const reach = 1.33 + 0.65 * ease(t, start, start + 0.51) + 0.26 * open;
           pin.position.set(reach, 0.13, (i - 2.5) * 0.36).applyEuler(pin.rotation);
           pin.updateMatrix();
           contacts.setMatrixAt(edge * 6 + i, pin.matrix);
@@ -202,7 +286,6 @@
     const canvas = renderer.domElement;
     canvas.className = 'floating-sculpture';
     canvas.setAttribute('aria-hidden', 'true');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let positionFrame = 0;
     function positionCanvas() {
       positionFrame = 0;
@@ -213,9 +296,17 @@
       const below = (rect.top + dockHeight + inset - innerHeight) / dockHeight;
       const progress = Math.min(1, Math.max(0, below, (inset - rect.top) / rect.height));
       const blend = reduced.matches ? Number(progress >= 0.5) : progress * progress * (3 - 2 * progress);
-      const scale = 1 + (dockWidth / rect.width - 1) * blend;
-      const x = rect.left + (document.documentElement.clientWidth - inset - dockWidth - rect.left) * blend;
-      const y = Math.min(Math.max(rect.top, inset), innerHeight - dockHeight - inset);
+      let scale = 1 + (dockWidth / rect.width - 1) * blend;
+      let x = rect.left + (document.documentElement.clientWidth - inset - dockWidth - rect.left) * blend;
+      let y = Math.min(Math.max(rect.top, inset), innerHeight - dockHeight - inset);
+      if (boot?.dialog.open) {
+        const slot = boot.slot.getBoundingClientRect();
+        const amount = 1 - boot.reveal;
+        const fit = Math.min(slot.width / rect.width, slot.height / rect.height);
+        x += (slot.x + (slot.width - rect.width * fit) / 2 - x) * amount;
+        y += (slot.y + (slot.height - rect.height * fit) / 2 - y) * amount;
+        scale += (fit - scale) * amount;
+      }
       canvas.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
     }
     function schedulePosition() {
@@ -238,7 +329,16 @@
       updateLetterInk();
       draw();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    document.body.append(canvas);
+    if (boot?.dialog.open) {
+      boot.dialog.append(canvas);
+      boot.finished.then(() => {
+        document.body.append(canvas);
+        positionCanvas();
+        draw();
+      });
+    } else {
+      document.body.append(canvas);
+    }
     stage.classList.add('has-sculpture');
     window.addEventListener('scroll', schedulePosition, { passive: true });
     window.addEventListener('resize', schedulePosition);
@@ -246,7 +346,11 @@
     new ResizeObserver(resize).observe(stage);
     let lastTurnTime;
     function turn(time) {
-      if (lastTurnTime !== undefined) {
+      if (boot?.dialog.open) {
+        chip.rotation.y = facing - 0.8 + 0.26 * boot.progress;
+        positionCanvas();
+        draw();
+      } else if (lastTurnTime !== undefined) {
         chip.rotation.y += Math.min(time - lastTurnTime, 100) * Math.PI * 2 / 48000;
         placeLetters();
         renderer.render(scene, camera);
@@ -260,6 +364,9 @@
     reduced.addEventListener('change', syncRotation);
     document.addEventListener('visibilitychange', syncRotation);
     syncRotation();
+    await ready;
+    await boot?.finished;
+    const { gsap, ScrollTrigger } = window;
     if (gsap && ScrollTrigger) {
       whileMatching('(prefers-reduced-motion: no-preference)', () => {
         const tween = gsap.to(pose, {
@@ -277,6 +384,7 @@
   }
 
   function startScrolling() {
+    const { gsap, ScrollTrigger, Lenis } = window;
     if (!Lenis) return;
     const lenis = new Lenis({ autoRaf: !gsap });
     const tick = seconds => lenis.raf(seconds * 1000);
@@ -291,26 +399,61 @@
     };
   }
 
-  function animateHeadings() {
-    gsap.from('.mask > span', {
-      yPercent: 105,
-      duration: 0.8,
-      stagger: 0.13,
-      ease: 'power3.out',
-      clearProps: 'transform'
-    });
-    if (!ScrollTrigger) return;
-    for (const heading of document.querySelectorAll('main h2')) {
-      gsap.from(heading, {
-        y: 14,
-        duration: 0.55,
-        clearProps: 'transform',
-        scrollTrigger: { trigger: heading, start: 'top 95%', once: true }
-      });
+  function decodeHeading(heading) {
+    // Keep the real letters in the text flow and leave the accent period untouched.
+    const title = heading.firstChild;
+    const run = document.createElement('span');
+    const letters = [];
+    for (const char of title.data) {
+      if (char === ' ') {
+        run.append(char);
+        continue;
+      }
+      const letter = document.createElement('span');
+      letter.textContent = char;
+      const narrow = 'iltI'.includes(char);
+      if (narrow || 'rf'.includes(char)) letter.className = narrow ? 'narrow' : 'short';
+      run.append(letter);
+      letters.push({ letter, symbols: narrow ? '!|:;' : '{}<>/$#+=%?:' });
     }
+    title.replaceWith(run);
+    const start = performance.now();
+    function sweep() {
+      const progress = (performance.now() - start) / 720;
+      if (reduced.matches || progress >= 1) {
+        run.replaceWith(title);
+        return;
+      }
+      const cursor = Math.floor(Math.max(0, (progress - .08) / .89) * letters.length);
+      const step = Math.floor(progress * 9);
+      letters.forEach(({ letter, symbols }, i) => {
+        letter.classList.toggle('cursor', i === cursor);
+        if (i < cursor) {
+          letter.removeAttribute('data-code');
+        } else {
+          const code = symbols[(step * 5 + i * 7 + Math.floor(step * i / 3)) % symbols.length];
+          if (letter.dataset.code !== code) letter.dataset.code = code;
+        }
+      });
+      requestAnimationFrame(sweep);
+    }
+    sweep();
+  }
+
+  function observeHeadings() {
+    if (!window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < .15) continue;
+        observer.unobserve(entry.target);
+        if (!reduced.matches) decodeHeading(entry.target);
+      }
+    }, { threshold: .15 });
+    document.querySelectorAll('main h2').forEach(heading => observer.observe(heading));
   }
 
   function animateWork() {
+    const { gsap, ScrollTrigger } = window;
     if (!ScrollTrigger) return;
     const grid = document.querySelector('#projects .bento');
     gsap.from(grid, {
@@ -383,7 +526,6 @@
     media.addEventListener('change', update);
   }
 
-  if (gsap && ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
   // Escape dismisses a side panel without moving keyboard focus out of its card.
   for (const card of document.querySelectorAll('.project')) {
     const allowPreview = () => card.removeAttribute('data-dismissed');
@@ -402,22 +544,34 @@
   buildSculpture(document.querySelector('.stage')).catch(error => {
     console.warn('3D preview unavailable. Showing the portfolio monogram.', error);
   });
-  whileMatching('(prefers-reduced-motion: no-preference)', () => {
-    const stopScrolling = startScrolling();
-    const animations = gsap?.context(() => {
-      animateHeadings();
-      animateWork();
-      if (ScrollTrigger) {
-        gsap.from(skillKeys, {
-          y: 16, opacity: 0.4, stagger: 0.045, duration: 0.38, clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: '.skill-keys', start: 'top 95%', once: true }
+  ready.then(async () => {
+    const { gsap, ScrollTrigger } = window;
+    if (gsap && ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+    await boot?.finished;
+    observeHeadings();
+    whileMatching('(prefers-reduced-motion: no-preference)', () => {
+      const stopScrolling = startScrolling();
+      const animations = gsap?.context(() => {
+        if (!boot) gsap.from('.mask > span', {
+          yPercent: 105,
+          duration: 0.8,
+          stagger: 0.13,
+          ease: 'power3.out',
+          clearProps: 'transform'
         });
-      }
+        animateWork();
+        if (ScrollTrigger) {
+          gsap.from(skillKeys, {
+            y: 16, opacity: 0.4, stagger: 0.045, duration: 0.38, clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '.skill-keys', start: 'top 95%', once: true }
+          });
+        }
+      });
+      return () => {
+        animations?.revert();
+        stopScrolling?.();
+      };
     });
-    return () => {
-      animations?.revert();
-      stopScrolling?.();
-    };
   });
   whileMatching('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', trackBorders);
 })();
