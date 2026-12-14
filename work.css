@@ -1,0 +1,69 @@
+#projects {
+  position: relative;
+  z-index: 4;
+  padding-block: clamp(2rem, 4.5vw, 4.5rem);
+  /* Extend the solid section behind the index into both viewport margins. */
+  background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+}
+#work-title { margin: 0; font-weight: 700; font-size: clamp(2.15rem, 6.4vw, 5.4rem); }
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 4vw, 4rem);
+}
+.project-list { grid-area: 1 / 2; border-top: 1px solid var(--line); }
+.project-list button {
+  display: grid;
+  grid-template-columns: 2em 1fr 1em;
+  gap: .45rem;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(3rem, 5.2vw, 4.6rem);
+  padding: .75rem 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-align: left;
+  font: 600 clamp(.95rem, 1.65vw, 1.45rem)/1.25 var(--display);
+  letter-spacing: -.025em;
+  cursor: pointer;
+}
+.project-list button span { font: 400 .77rem var(--mono); color: var(--muted); }
+.project-list button::after { content: '+'; justify-self: end; font: 400 1.15rem var(--mono); color: var(--muted); }
+.project-list button:hover, .project-list [aria-pressed=true], .project-list [aria-pressed=true] span { color: var(--link); }
+.project-list [aria-pressed=true] { box-shadow: inset 0 -2px var(--sky); }
+.project-list [aria-pressed=true]::after { content: '←'; color: inherit; }
+.project-detail { grid-area: 1 / 1; scroll-margin-top: 1.5rem; }
+.project-art { position: relative; overflow: hidden; aspect-ratio: 1.58; margin-bottom: clamp(1rem, 2vw, 2rem); }
+.project-art img, .project-art svg { display: block; height: 100%; width: 100%; }
+.project-art img { object-fit: contain; background: light-dark(#edf2f6, #1b2735); }
+#fitmart img { object-fit: cover; object-position: center 38%; filter: grayscale(1) brightness(.62); }
+#fitmart b {
+  position: absolute;
+  bottom: 5%;
+  left: 4%;
+  font: italic 800 min(7vw, 6rem)/1.12 var(--display);
+  letter-spacing: -.09em;
+  color: var(--cloud);
+}
+.project h3 { font-size: clamp(1.75rem, 3.6vw, 3.3rem); margin: .65rem 0; overflow-wrap: anywhere; }
+.project p:not(.meta) { max-width: 50ch; font-size: clamp(1rem, 1.4vw, 1.15rem); }
+.project-actions { display: flex; align-items: baseline; gap: 1.5rem; flex-wrap: wrap; margin-top: .75rem; font: 500 .85rem var(--mono); }
+.project-actions a { display: inline-flex; align-items: center; gap: 1.4rem; min-height: 44px; border-bottom: 2px solid var(--sky); }
+.project-actions a span { color: var(--red); font-size: 1.25rem; }
+.project-actions summary { color: var(--muted); cursor: pointer; padding-block: .8rem; }
+.project-actions ul { margin: 0; padding-left: 1rem; font: 1rem/1.6 Arial, sans-serif; color: var(--muted); }
+.project-actions li::marker { color: var(--link); }
+.project-list[hidden] + .project-detail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+@media (max-width: 740px) {
+  .showcase, .project-list[hidden] + .project-detail { grid-template-columns: 1fr; }
+  .project-list { grid-area: 2 / 1; }
+  .project-list [aria-pressed=true]::after { content: '↑'; }
+  #fitmart b { font-size: 14vw; }
+  .project-actions { gap: .25rem 1.25rem; }
+  .project-list button { font-size: clamp(.95rem, 3.5vw, 1.2rem); }
+}

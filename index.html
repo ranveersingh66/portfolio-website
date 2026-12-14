@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="work.css">
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
@@ -65,6 +66,7 @@
   <header class="masthead">
     <a class="wordmark" href="#home" aria-label="Ranveersingh Pawar, home">rp<span>.</span></a>
     <nav aria-label="Main navigation">
+      <a href="#home">Home</a>
       <a href="#projects">Work</a>
       <a href="#about">About</a>
       <a href="#contact">Contact ↗</a>
@@ -88,155 +90,233 @@
     </section>
 
     <section id="projects" aria-labelledby="work-title">
-      <header class="section-head"><h2 id="work-title">Selected work<span class="accent">.</span></h2><span class="meta">09 projects</span></header>
-      <div class="bento">
-        <article class="project project-tall">
-          <div class="cover" aria-hidden="true"><img src="pictures/running-shot.jpg" alt="" loading="lazy"><b>FitMart</b></div>
-          <div class="project-copy">
+      <header class="section-head">
+        <h2 id="work-title">Selected work<span class="accent">.</span></h2>
+        <span class="meta">09 projects</span>
+      </header>
+      <div class="showcase">
+        <div class="project-list" role="group" aria-label="Choose a project" hidden></div>
+        <div class="project-detail" aria-live="polite" aria-atomic="true">
+          <article id="fitmart" class="project">
+            <div class="project-art">
+              <img src="pictures/running-shot.jpg" alt=""><b aria-hidden="true">FitMart</b>
+            </div>
             <p class="meta">Open-source contribution / MERN</p>
-            <h3><a href="https://github.com/ranveersingh66/FitMart" target="_blank" rel="noopener noreferrer">FitMart <span aria-hidden="true">↗</span></a></h3>
+            <h3>FitMart</h3>
             <p>I contributed to FitMart, an open-source fitness storefront that combines shopping, workout tracking and an exercise library.</p>
-          </div>
-          <div class="project-panel">
-            <p class="meta">Project features</p>
-            <ul>
-              <li>Fitness storefront</li>
-              <li>Workout tracker</li>
-              <li>Exercise library</li>
-            </ul>
-            <a href="https://github.com/ranveersingh66/FitMart" target="_blank" rel="noopener noreferrer" aria-label="View repository — FitMart">View repository <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        <article class="project project-blue">
-          <div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <div class="project-copy">
+            <div class="project-actions">
+              <a href="https://github.com/ranveersingh66/FitMart" target="_blank" rel="noopener noreferrer" aria-label="View repository — FitMart">View repository <span aria-hidden="true">↗</span></a>
+              <details>
+                <summary>Details</summary>
+                <ul>
+                  <li>Fitness storefront</li>
+                  <li>Workout tracker</li>
+                  <li>Exercise library</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+
+          <article id="resumerewriter" class="project">
+            <div class="project-art">
+              <svg viewBox="0 0 474 300" aria-hidden="true">
+                <rect width="474" height="300" fill="#ceeaff"/>
+                <path transform="rotate(-11 237 150)" fill="#0073dd" d="M127 41h166v207H127z"/>
+                <g transform="translate(237 150) rotate(6)">
+                  <path fill="white" d="M-63 -116h166v219H-63z"/>
+                  <path stroke="#121a23" stroke-width="9" d="M-43 -80h88"/>
+                  <path stroke="#b8c9db" stroke-width="5" d="M-43 -52h123M-43 -37h123M-43 -22h83M-43 -7h123M-43 8h123M-43 38h123M-43 53h123M-43 68h83"/>
+                  <path stroke="#0073dd" stroke-width="5" d="M-43 23h83"/>
+                  <circle cx="85" cy="64" r="37" fill="#0073dd"/>
+                  <path stroke="white" stroke-width="5" fill="none" d="M72 77l26 -26m-23 0h23v23"/>
+                </g>
+              </svg>
+            </div>
             <p class="meta">Career tools / AI</p>
-            <h3><a href="https://github.com/ranveersingh66/ResumeReWriter" target="_blank" rel="noopener noreferrer">ResumeReWriter <span aria-hidden="true">↗</span></a></h3>
+            <h3>ResumeReWriter</h3>
             <p>Match a PDF résumé to a job description, rewrite bullets and identify skill gaps.</p>
-          </div>
-          <div class="project-panel">
-            <p class="meta">Résumé tools</p>
-            <ul>
-              <li>PDF and job description input</li>
-              <li>Bullet rewriting</li>
-              <li>Skill gap analysis</li>
-            </ul>
-            <a href="https://github.com/ranveersingh66/ResumeReWriter" target="_blank" rel="noopener noreferrer" aria-label="View repository — ResumeReWriter">View repository <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        <article class="project project-red">
-          <div class="orbit" aria-hidden="true"></div>
-          <div class="project-copy">
+            <div class="project-actions">
+              <a href="https://github.com/ranveersingh66/ResumeReWriter" target="_blank" rel="noopener noreferrer" aria-label="View repository — ResumeReWriter">View repository <span aria-hidden="true">↗</span></a>
+              <details>
+                <summary>Details</summary>
+                <ul>
+                  <li>PDF and job description input</li>
+                  <li>Bullet rewriting</li>
+                  <li>Skill gap analysis</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+
+          <article id="flowtrack" class="project">
+            <div class="project-art">
+              <svg viewBox="0 0 474 300" aria-hidden="true">
+                <rect width="474" height="300" fill="#ffdfd6"/>
+                <g fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray=".01 .99">
+                  <circle cx="237" cy="150" r="97" pathLength="28" stroke="#8f2c23"/>
+                  <path d="M334 150a97 97 0 0 1 -165.59 68.59" pathLength="10.5" stroke="#fa4021"/>
+                </g>
+                <circle cx="215" cy="55.5" r="14" fill="#fa4021"/>
+                <text x="237" y="168" fill="#8f2c23" text-anchor="middle" font-family="Arial, sans-serif" font-size="56" font-weight="bold">28</text>
+              </svg>
+            </div>
             <p class="meta">Health / Tracking</p>
-            <h3><a href="https://ranveersingh66.github.io/FlowTrack/" target="_blank" rel="noopener noreferrer">FlowTrack <span aria-hidden="true">↗</span></a></h3>
+            <h3>FlowTrack</h3>
             <p>A personal journal for cycles, symptoms and predictions.</p>
-          </div>
-          <div class="project-panel">
-            <p class="meta">Tracking features</p>
-            <ul>
-              <li>Cycle journal</li>
-              <li>Symptom logging</li>
-              <li>Period predictions</li>
-            </ul>
-            <a href="https://ranveersingh66.github.io/FlowTrack/" target="_blank" rel="noopener noreferrer" aria-label="Open tracker — FlowTrack">Open tracker <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        <article class="project project-tall">
-          <div class="preview"><img src="pictures/personal-expense-tracker.png" alt="Expense dashboard with a spending breakdown by category and a daily spending chart" loading="lazy"></div>
-          <div class="project-copy">
+            <div class="project-actions">
+              <a href="https://ranveersingh66.github.io/FlowTrack/" target="_blank" rel="noopener noreferrer" aria-label="Open tracker — FlowTrack">Open tracker <span aria-hidden="true">↗</span></a>
+              <details>
+                <summary>Details</summary>
+                <ul>
+                  <li>Cycle journal</li>
+                  <li>Symptom logging</li>
+                  <li>Period predictions</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+
+          <article id="expense-tracker" class="project">
+            <div class="project-art">
+              <img src="pictures/personal-expense-tracker.png" alt="Expense dashboard with spending by category and day">
+            </div>
             <p class="meta">Personal finance / Budgeting</p>
-            <h3><a href="https://personal-expense-tracker-eta-eight.vercel.app/" target="_blank" rel="noopener noreferrer">Personal Expense Tracker <span aria-hidden="true">↗</span></a></h3>
+            <h3>Personal Expense Tracker</h3>
             <p>Log income and expenses in rupees, track your monthly budget, and see where your money goes by day and category.</p>
-          </div>
-          <div class="project-panel">
-            <p class="meta">Dashboard features</p>
-            <ul>
-              <li>Monthly budget</li>
-              <li>Daily spending chart</li>
-              <li>Expenses by category</li>
-            </ul>
-            <a href="https://personal-expense-tracker-eta-eight.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open dashboard — Personal Expense Tracker">Open dashboard <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        <article class="project project-blue">
-          <div class="project-copy">
+            <div class="project-actions">
+              <a href="https://personal-expense-tracker-eta-eight.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open dashboard — Personal Expense Tracker">Open dashboard <span aria-hidden="true">↗</span></a>
+              <details>
+                <summary>Details</summary>
+                <ul>
+                  <li>Monthly budget</li>
+                  <li>Daily spending chart</li>
+                  <li>Expenses by category</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+
+          <article id="growthos" class="project">
+            <div class="project-art">
+              <svg viewBox="0 0 474 300" aria-hidden="true">
+                <rect width="474" height="300" fill="#111d30"/>
+                <path fill="none" stroke="#0099ff" stroke-width="28" d="M76 250v-15m46 15v-19m46 19v-29m46 29v-47m46 47v-73m46 73v-105m46 105v-145"/>
+                <path fill="#eef7ff" d="M384 59h28v191h-28z"/>
+                <text x="57" y="94" fill="#eef7ff" font-family="Arial, sans-serif" font-size="45" font-weight="bold">GrowthOS</text>
+              </svg>
+            </div>
             <p class="meta">Landing page / SaaS</p>
-            <h3><a href="https://growthos-landing.vercel.app/" target="_blank" rel="noopener noreferrer">GrowthOS <span aria-hidden="true">↗</span></a></h3>
+            <h3>GrowthOS</h3>
             <p>A landing page exploring how to introduce a growth platform and guide visitors toward signing up.</p>
-          </div>
-          <div class="project-panel">
-            <p class="meta">Page design</p>
-            <ul>
-              <li>Product introduction</li>
-              <li>Signup flow</li>
-            </ul>
-            <a href="https://growthos-landing.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="View landing page — GrowthOS">View landing page <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        <article class="project project-red">
-          <div class="project-copy">
+            <div class="project-actions">
+              <a href="https://growthos-landing.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="View landing page — GrowthOS">View landing page <span aria-hidden="true">↗</span></a>
+              <details>
+                <summary>Details</summary>
+                <ul>
+                  <li>Product introduction</li>
+                  <li>Signup flow</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+
+          <article id="marketing" class="project">
+            <div class="project-art">
+              <svg viewBox="0 0 474 300" aria-hidden="true">
+                <rect width="474" height="300" fill="#ff482b"/>
+                <defs><g id="letter" transform="rotate(-19)" stroke="#ff482b" stroke-width="4">
+                  <rect x="-57" y="-41" width="114" height="82"/>
+                  <path d="M-57 -39 0 6 57 -39" fill="none"/>
+                </g></defs>
+                <g fill="#171d25">
+                  <use href="#letter" x="92" y="210"/><use href="#letter" x="160" y="181"/>
+                  <use href="#letter" x="228" y="152"/><use href="#letter" x="296" y="123"/>
+                  <use href="#letter" x="364" y="94" fill="#fff4ed"/>
+                </g>
+              </svg>
+            </div>
             <p class="meta">Strategy / Outreach</p>
-            <h3><a href="https://www.notion.so/Growth-Outbound-Marketing-Portfolio-SaaS-3441a36d20898090b098d1244d2fb50f?source=copy_link" target="_blank" rel="noopener noreferrer">Growth &amp; Outbound Marketing <span aria-hidden="true">↗</span></a></h3>
+            <h3>Growth &amp; Outbound Marketing</h3>
             <p>A collection of SaaS positioning ideas, outreach plans and channel research.</p>
-          </div>
-          <div class="project-panel">
-            <p class="meta">Portfolio topics</p>
-            <ul>
-              <li>SaaS positioning</li>
-              <li>Channel research</li>
-              <li>Outbound planning</li>
-            </ul>
-            <a href="https://www.notion.so/Growth-Outbound-Marketing-Portfolio-SaaS-3441a36d20898090b098d1244d2fb50f?source=copy_link" target="_blank" rel="noopener noreferrer" aria-label="Read portfolio — Growth &amp; Outbound Marketing">Read portfolio <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        <article class="project project-tall">
-          <div class="preview"><img src="pictures/clothing-store.png" alt="" loading="lazy"></div>
-          <div class="project-copy">
+            <div class="project-actions">
+              <a href="https://www.notion.so/Growth-Outbound-Marketing-Portfolio-SaaS-3441a36d20898090b098d1244d2fb50f?source=copy_link" target="_blank" rel="noopener noreferrer" aria-label="Read portfolio — Growth &amp; Outbound Marketing">Read portfolio <span aria-hidden="true">↗</span></a>
+              <details>
+                <summary>Details</summary>
+                <ul>
+                  <li>SaaS positioning</li>
+                  <li>Channel research</li>
+                  <li>Outbound planning</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+
+          <article id="clothing-store" class="project">
+            <div class="project-art">
+              <img src="pictures/clothing-store.png" alt="Clothing store landing page">
+            </div>
             <p class="meta">Retail / Web design</p>
-            <h3><a href="https://ranveersingh66.github.io/yolo-landing-page/" target="_blank" rel="noopener noreferrer">Clothing Store Landing Page <span aria-hidden="true">↗</span></a></h3>
+            <h3>Clothing Store Landing Page</h3>
             <p>A clothing storefront landing page that puts the brand and its product collection up front.</p>
-          </div>
-          <div class="project-panel">
-            <p class="meta">Storefront design</p>
-            <ul>
-              <li>Brand presentation</li>
-              <li>Product collection</li>
-            </ul>
-            <a href="https://ranveersingh66.github.io/yolo-landing-page/" target="_blank" rel="noopener noreferrer" aria-label="Visit storefront — Clothing Store Landing Page">Visit storefront <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        <article class="project project-blue">
-          <div class="preview"><img src="pictures/fitness-tracker.png" alt="" loading="lazy"></div>
-          <div class="project-copy">
+            <div class="project-actions">
+              <a href="https://ranveersingh66.github.io/yolo-landing-page/" target="_blank" rel="noopener noreferrer" aria-label="Visit storefront — Clothing Store Landing Page">Visit storefront <span aria-hidden="true">↗</span></a>
+              <details>
+                <summary>Details</summary>
+                <ul>
+                  <li>Brand presentation</li>
+                  <li>Product collection</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+
+          <article id="fitness-tracker" class="project">
+            <div class="project-art">
+              <img src="pictures/fitness-tracker.png" alt="Training activity dashboard">
+            </div>
             <p class="meta">Fitness / Interface</p>
-            <h3><a href="https://g4ind.onrender.com/" target="_blank" rel="noopener noreferrer">Fitness Tracker <span aria-hidden="true">↗</span></a></h3>
+            <h3>Fitness Tracker</h3>
             <p>A fitness app concept exploring how a training dashboard can present activity at a glance.</p>
-          </div>
-          <div class="project-panel">
-            <p class="meta">Dashboard design</p>
-            <ul>
-              <li>Training activity overview</li>
-              <li>Fitness interface concept</li>
-            </ul>
-            <a href="https://g4ind.onrender.com/" target="_blank" rel="noopener noreferrer" aria-label="Open project — Fitness Tracker">Open project <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        <article class="project project-red">
-          <div class="project-copy">
+            <div class="project-actions">
+              <a href="https://g4ind.onrender.com/" target="_blank" rel="noopener noreferrer" aria-label="Open project — Fitness Tracker">Open project <span aria-hidden="true">↗</span></a>
+              <details>
+                <summary>Details</summary>
+                <ul>
+                  <li>Training activity overview</li>
+                  <li>Fitness interface concept</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+
+          <article id="kaagaz" class="project">
+            <div class="project-art">
+              <svg viewBox="0 0 474 300" aria-hidden="true">
+                <rect width="474" height="300" fill="#19344f"/>
+                <path stroke="#57baff" stroke-width="8" d="M81 82h116M81 145h116M81 208h116"/>
+                <path stroke="#edf7ff" stroke-width="4" d="M81 98h236M81 161h213M81 224h190"/>
+                <g stroke="#57baff" stroke-width="15" fill="none">
+                  <circle cx="324" cy="138" r="57"/>
+                  <path d="M365 179l49 49"/>
+                </g>
+              </svg>
+            </div>
             <p class="meta">Research / SEO</p>
-            <h3><a href="https://www.notion.so/SEO-Audit-Kaagaz-34f1a36d208980f595c8e0271ec9c718?source=copy_link" target="_blank" rel="noopener noreferrer">SEO Audit — Kaagaz <span aria-hidden="true">↗</span></a></h3>
+            <h3>SEO Audit — Kaagaz</h3>
             <p>An audit of search visibility, content opportunities and technical improvements for Kaagaz.</p>
-          </div>
-          <div class="project-panel">
-            <p class="meta">Audit coverage</p>
-            <ul>
-              <li>Search visibility</li>
-              <li>Content opportunities</li>
-              <li>Technical improvements</li>
-            </ul>
-            <a href="https://www.notion.so/SEO-Audit-Kaagaz-34f1a36d208980f595c8e0271ec9c718?source=copy_link" target="_blank" rel="noopener noreferrer" aria-label="Read audit — SEO Audit — Kaagaz">Read audit <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
+            <div class="project-actions">
+              <a href="https://www.notion.so/SEO-Audit-Kaagaz-34f1a36d208980f595c8e0271ec9c718?source=copy_link" target="_blank" rel="noopener noreferrer" aria-label="Read audit — SEO Audit — Kaagaz">Read audit <span aria-hidden="true">↗</span></a>
+              <details>
+                <summary>Details</summary>
+                <ul>
+                  <li>Search visibility</li>
+                  <li>Content opportunities</li>
+                  <li>Technical improvements</li>
+                </ul>
+              </details>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -351,6 +431,8 @@
     </section>
   </main>
   <footer><span>Ranveersingh Pawar</span><button class="motion-control" type="button" hidden>Play background</button><a href="#home">Back to top ↑</a></footer>
+  <script src="work.js"></script>
   <script src="script.js"></script>
+  <script src="navigation.js"></script>
 </body>
 </html>

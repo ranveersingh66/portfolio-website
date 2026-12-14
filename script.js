@@ -383,96 +383,6 @@
     }
   }
 
-  function startScrolling() {
-    const { gsap, ScrollTrigger, Lenis } = window;
-    if (!Lenis) return;
-    const lenis = new Lenis({ autoRaf: !gsap });
-    const tick = seconds => lenis.raf(seconds * 1000);
-    if (gsap) {
-      gsap.ticker.lagSmoothing(0);
-      gsap.ticker.add(tick);
-      if (ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
-    }
-    return () => {
-      gsap?.ticker.remove(tick);
-      lenis.destroy();
-    };
-  }
-
-  function decodeHeading(heading) {
-    // Keep the real letters in the text flow and leave the accent period untouched.
-    const title = heading.firstChild;
-    const run = document.createElement('span');
-    const letters = [];
-    for (const char of title.data) {
-      if (char === ' ') {
-        run.append(char);
-        continue;
-      }
-      const letter = document.createElement('span');
-      letter.textContent = char;
-      const narrow = 'iltI'.includes(char);
-      if (narrow || 'rf'.includes(char)) letter.className = narrow ? 'narrow' : 'short';
-      run.append(letter);
-      letters.push({ letter, symbols: narrow ? '!|:;' : '{}<>/$#+=%?:' });
-    }
-    title.replaceWith(run);
-    const start = performance.now();
-    function sweep() {
-      const progress = (performance.now() - start) / 720;
-      if (reduced.matches || progress >= 1) {
-        run.replaceWith(title);
-        return;
-      }
-      const cursor = Math.floor(Math.max(0, (progress - .08) / .89) * letters.length);
-      const step = Math.floor(progress * 9);
-      letters.forEach(({ letter, symbols }, i) => {
-        letter.classList.toggle('cursor', i === cursor);
-        if (i < cursor) {
-          letter.removeAttribute('data-code');
-        } else {
-          const code = symbols[(step * 5 + i * 7 + Math.floor(step * i / 3)) % symbols.length];
-          if (letter.dataset.code !== code) letter.dataset.code = code;
-        }
-      });
-      requestAnimationFrame(sweep);
-    }
-    sweep();
-  }
-
-  function observeHeadings() {
-    if (!window.IntersectionObserver) return;
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.intersectionRatio < .15) continue;
-        observer.unobserve(entry.target);
-        if (!reduced.matches) decodeHeading(entry.target);
-      }
-    }, { threshold: .15 });
-    document.querySelectorAll('main h2').forEach(heading => observer.observe(heading));
-  }
-
-  function animateWork() {
-    const { gsap, ScrollTrigger } = window;
-    if (!ScrollTrigger) return;
-    const grid = document.querySelector('#projects .bento');
-    gsap.from(grid, {
-      scale: 0.86,
-      transformOrigin: 'center top',
-      ease: 'none',
-      scrollTrigger: { trigger: '#projects', start: 'top 95%', end: 'top 35%', scrub: 0.35 }
-    });
-
-    // Move each item against its own viewport crossing, including stacked mobile cards.
-    for (const item of document.querySelectorAll('#projects .project')) {
-      gsap.fromTo(item, { y: 32 }, {
-        y: 0,
-        ease: 'none',
-        scrollTrigger: { trigger: item, start: 'top bottom', end: 'center 30%', scrub: 0.35 }
-      });
-    }
-  }
-
   const skillKeys = document.querySelectorAll('.skill-key');
   const skillDetail = document.getElementById('skill-detail');
   for (const key of skillKeys) {
@@ -503,18 +413,6 @@
     photo.addEventListener('click', selectPhoto);
   }
 
-  function trackBorders() {
-    const controller = new AbortController();
-    for (const project of document.querySelectorAll('.project')) {
-      project.addEventListener('pointermove', event => {
-        const bounds = project.getBoundingClientRect();
-        project.style.setProperty('--x', (event.clientX - bounds.left) + 'px');
-        project.style.setProperty('--y', (event.clientY - bounds.top) + 'px');
-      }, { signal: controller.signal });
-    }
-    return () => controller.abort();
-  }
-
   function whileMatching(query, setup) {
     const media = matchMedia(query);
     let cleanup;
@@ -526,21 +424,6 @@
     media.addEventListener('change', update);
   }
 
-  // Escape dismisses a side panel without moving keyboard focus out of its card.
-  for (const card of document.querySelectorAll('.project')) {
-    const allowPreview = () => card.removeAttribute('data-dismissed');
-    card.addEventListener('pointerenter', allowPreview);
-    card.addEventListener('focusin', allowPreview);
-  }
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !matchMedia('(min-width: 741px) and (hover: hover) and (pointer: fine)').matches) return;
-    for (const card of document.querySelectorAll('.project:is(:hover, :focus-within)')) {
-      if (card.querySelector('.project-panel').contains(document.activeElement)) {
-        card.querySelector('h3 a').focus({ preventScroll: true });
-      }
-      card.setAttribute('data-dismissed', '');
-    }
-  });
   buildSculpture(document.querySelector('.stage')).catch(error => {
     console.warn('3D preview unavailable. Showing the portfolio monogram.', error);
   });
@@ -548,9 +431,7 @@
     const { gsap, ScrollTrigger } = window;
     if (gsap && ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     await boot?.finished;
-    observeHeadings();
     whileMatching('(prefers-reduced-motion: no-preference)', () => {
-      const stopScrolling = startScrolling();
       const animations = gsap?.context(() => {
         if (!boot) gsap.from('.mask > span', {
           yPercent: 105,
@@ -559,7 +440,6 @@
           ease: 'power3.out',
           clearProps: 'transform'
         });
-        animateWork();
         if (ScrollTrigger) {
           gsap.from(skillKeys, {
             y: 16, opacity: 0.4, stagger: 0.045, duration: 0.38, clearProps: 'transform,opacity',
@@ -567,11 +447,7 @@
           });
         }
       });
-      return () => {
-        animations?.revert();
-        stopScrolling?.();
-      };
+      return () => animations?.revert();
     });
   });
-  whileMatching('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', trackBorders);
 })();
