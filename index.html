@@ -270,14 +270,29 @@
     </section>
     <section id="fitness">
       <header class="section-head"><h2>Beyond the screen<span class="accent">.</span></h2></header>
-      <p>Running and strength training keep me grounded between projects.</p>
-      <div class="filmstrip">
-        <figure><img loading="lazy" src="pictures/running-shot.jpg" alt="Running outdoors"><figcaption>Running</figcaption></figure>
-        <figure><img loading="lazy" src="pictures/gym-pose.jpeg" alt="Gym training"><figcaption>Training</figcaption></figure>
-        <figure><img loading="lazy" src="pictures/race-medal.jpeg" alt="Race medal"><figcaption>Races</figcaption></figure>
-        <figure><img loading="lazy" src="pictures/race-stage.jpeg" alt="On the event stage"><figcaption>Events</figcaption></figure>
-        <figure><img loading="lazy" src="pictures/batting2.png" alt="Ranveersingh in a football jersey"><figcaption>Sport</figcaption></figure>
+      <div class="filmstrip" role="group" aria-label="Life outside coding">
+        <button type="button" aria-pressed="true" data-caption="Running gives me time to think away from the screen.">
+          <img loading="lazy" src="pictures/running-shot.jpg" alt="Running outdoors">
+          <span>Running</span>
+        </button>
+        <button type="button" aria-pressed="false" data-caption="Strength training keeps me grounded between projects.">
+          <img loading="lazy" src="pictures/gym-pose.jpeg" alt="Gym training">
+          <span>Training</span>
+        </button>
+        <button type="button" aria-pressed="false" data-caption="This medal reminds me of all the runs that led up to race day.">
+          <img loading="lazy" src="pictures/race-medal.jpeg" alt="Race medal">
+          <span>Races</span>
+        </button>
+        <button type="button" aria-pressed="false" data-caption="Race day brings me together with other runners.">
+          <img loading="lazy" src="pictures/race-stage.jpeg" alt="On the event stage">
+          <span>Events</span>
+        </button>
+        <button type="button" aria-pressed="false" data-caption="I also make time for sport outside the gym and off the running route.">
+          <img loading="lazy" src="pictures/batting2.png" alt="Ranveersingh in a football jersey">
+          <span>Sport</span>
+        </button>
       </div>
+      <p id="photo-caption" aria-live="polite">Running gives me time to think away from the screen.</p>
     </section>
     <section id="contact" class="spread">
       <div><h2>Get in touch<span class="accent">.</span></h2>

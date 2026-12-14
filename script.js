@@ -345,6 +345,21 @@
     });
   }
 
+  const photos = document.querySelectorAll('.filmstrip button');
+  const caption = document.getElementById('photo-caption');
+  for (const photo of photos) {
+    function selectPhoto() {
+      if (photo.getAttribute('aria-pressed') === 'true') return;
+      for (const item of photos) item.setAttribute('aria-pressed', String(item === photo));
+      caption.textContent = photo.dataset.caption;
+    }
+    photo.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') selectPhoto();
+    });
+    photo.addEventListener('focus', selectPhoto);
+    photo.addEventListener('click', selectPhoto);
+  }
+
   function trackBorders() {
     const controller = new AbortController();
     for (const project of document.querySelectorAll('.project')) {
