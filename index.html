@@ -380,6 +380,30 @@
       </p>
     </section>
 
+    <section id="github-activity" aria-labelledby="activity-title">
+      <h2 id="activity-title">GitHub activity<span class="accent">.</span></h2>
+      <div class="activity-summary">
+        <div class="activity-stats" hidden>
+          <span><b id="contributions"></b> contributions</span>
+          <span><b id="active-days"></b> active days</span>
+        </div>
+        <a href="https://github.com/ranveersingh66" target="_blank" rel="noopener noreferrer">@ranveersingh66 <span class="accent" aria-hidden="true">↗</span></a>
+      </div>
+      <figure hidden>
+        <canvas role="img" aria-label="GitHub contributions by day"></canvas>
+        <figcaption class="activity-readout">
+          <span class="activity-day" aria-live="polite" aria-atomic="true"><time></time> <strong></strong></span>
+          <span class="activity-legend" aria-hidden="true">Less <i></i><i></i><i></i><i></i><i></i> More</span>
+        </figcaption>
+        <div class="activity-controls">
+          <span class="activity-range"></span>
+          <button type="button" aria-label="Previous day" data-step="-1">←</button>
+          <button type="button" aria-label="Next day" data-step="1">→</button>
+          <button type="button" class="activity-play">Play reveal</button>
+        </div>
+      </figure>
+    </section>
+
     <section class="spread" id="about">
       <h2>About me<span class="accent">.</span></h2>
       <div>
@@ -433,6 +457,7 @@
   </main>
   <footer><span>Ranveersingh Pawar</span><button class="motion-control" type="button" hidden>Play background</button><a href="#home">Back to top ↑</a></footer>
   <script src="work.js"></script>
+  <script src="activity.js"></script>
   <script src="script.js"></script>
   <script src="navigation.js"></script>
 </body>
