@@ -286,18 +286,31 @@
     const canvas = renderer.domElement;
     canvas.className = 'floating-sculpture';
     canvas.setAttribute('aria-hidden', 'true');
+    const clearSections = document.querySelectorAll('#projects, #github-activity');
     let positionFrame = 0;
     function positionCanvas() {
       positionFrame = 0;
       const rect = stage.getBoundingClientRect();
       const inset = 8;
-      const dockWidth = Math.min(220, Math.max(96, document.documentElement.clientWidth * 0.18), innerHeight * 0.4);
+      const width = document.documentElement.clientWidth;
+      const fullWidth = Math.min(220, Math.max(96, width * 0.18), innerHeight * 0.4);
+      let dockWidth = fullWidth;
+      // Ease into the available gutter before the chip or its letters reach the content.
+      for (const section of clearSections) {
+        const bounds = section.getBoundingClientRect();
+        const distance = Math.max(-bounds.bottom, bounds.top - inset - 2 * fullWidth, 0);
+        if (distance >= fullWidth) continue;
+        const gutter = width - bounds.right + parseFloat(getComputedStyle(section).paddingRight);
+        const fit = Math.max(1, gutter - 2 * inset);
+        const ease = THREE.MathUtils.smoothstep(distance, 0, fullWidth);
+        dockWidth = Math.min(dockWidth, THREE.MathUtils.lerp(fit, fullWidth, ease));
+      }
       const dockHeight = dockWidth * rect.height / rect.width;
       const below = (rect.top + dockHeight + inset - innerHeight) / dockHeight;
       const progress = Math.min(1, Math.max(0, below, (inset - rect.top) / rect.height));
       const blend = reduced.matches ? Number(progress >= 0.5) : progress * progress * (3 - 2 * progress);
       let scale = 1 + (dockWidth / rect.width - 1) * blend;
-      let x = rect.left + (document.documentElement.clientWidth - inset - dockWidth - rect.left) * blend;
+      let x = rect.left + (width - inset - dockWidth - rect.left) * blend;
       let y = Math.min(Math.max(rect.top, inset), innerHeight - dockHeight - inset);
       if (boot?.dialog.open) {
         const slot = boot.slot.getBoundingClientRect();

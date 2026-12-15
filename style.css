@@ -260,14 +260,16 @@ html:has(.boot[open]) { overflow: hidden; padding-inline-end: var(--boot-gutter)
 
 figcaption { color: var(--muted); padding-top: .6rem; }
 main > section + section, footer { border-top: 1px solid var(--line); padding-block: clamp(2.5rem, 5vw, 5rem); }
-/* Give the project index and skyline a clear surface above the floating processor. */
+/* Keep the solid backgrounds above the video but below the floating processor. */
 #projects, #github-activity {
-  position: relative;
-  z-index: 4;
   padding-block: clamp(2rem, 4.5vw, 4.5rem);
   background: var(--bg);
   box-shadow: 0 0 0 100vmax var(--bg);
   clip-path: inset(0 -100vmax);
+}
+/* Reserve only the space missing from the right viewport margin. */
+main:has(.has-sculpture) :is(#projects, #github-activity) {
+  padding-inline-end: max(0px, clamp(min(21vw, 100px), 11vw, 164px) - (50vw - 50%));
 }
 .section-head { align-items: baseline; margin-bottom: 1.7rem; }
 .meta { color: var(--muted); }
@@ -425,6 +427,9 @@ footer { font-size: .75rem; padding-block: 2rem; }
 }
 @media (max-width: 380px) {
   h1 { font-size: 15vw; }
+  .activity-stats:not([hidden]) { gap: .5em; font-size: .65rem; }
+  .activity-stats b { font-size: 1rem; }
+  .activity-stats span + span { padding-left: .5em; }
   .hero > *, .spread > * { min-width: 0; }
   footer { flex-wrap: wrap; }
 }

@@ -1,4 +1,4 @@
-#work-title { margin: 0; font-weight: 700; font-size: clamp(2.15rem, 6.4vw, 5.4rem); }
+#work-title { margin: 0; font-weight: 700; font-size: clamp(min(9vw, 2.15rem), 6.4vw, 5.4rem); }
 .showcase {
   display: grid;
   grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
