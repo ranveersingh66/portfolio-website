@@ -41,14 +41,16 @@
 .project-art { position: relative; overflow: hidden; aspect-ratio: 1.58; margin-bottom: clamp(1rem, 2vw, 2rem); }
 .project-art img, .project-art svg { display: block; height: 100%; width: 100%; }
 .project-art img { object-fit: contain; background: light-dark(#edf2f6, #1b2735); }
-#fitmart img { object-fit: cover; object-position: center 38%; filter: grayscale(1) brightness(.62); }
+#fitmart .project-art { container-type: inline-size; }
+#fitmart img { object-fit: cover; object-position: 30% center; }
 #fitmart b {
   position: absolute;
-  bottom: 5%;
-  left: 4%;
-  font: italic 800 min(7vw, 6rem)/1.12 var(--display);
-  letter-spacing: -.09em;
-  color: var(--cloud);
+  top: 19.75%;
+  right: 6%;
+  transform: translateY(-50%);
+  font: italic 800 5.6cqw/1 var(--display);
+  letter-spacing: -.08em;
+  color: #1c1917;
 }
 .project h3 { font-size: clamp(1.75rem, 3.6vw, 3.3rem); margin: .65rem 0; overflow-wrap: anywhere; }
 .project p:not(.meta) { max-width: 50ch; font-size: clamp(1rem, 1.4vw, 1.15rem); }
@@ -63,7 +65,6 @@
   .showcase, .project-list[hidden] + .project-detail { grid-template-columns: 1fr; }
   .project-list { grid-area: 2 / 1; }
   .project-list [aria-pressed=true]::after { content: '↑'; }
-  #fitmart b { font-size: 14vw; }
   .project-actions { gap: .25rem 1.25rem; }
   .project-list button { font-size: clamp(.95rem, 3.5vw, 1.2rem); }
 }
