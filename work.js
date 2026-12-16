@@ -6,14 +6,20 @@
   const mobile = matchMedia('(max-width: 740px)');
   const duration = 6000;
   const clamp = n => Math.max(0, Math.min(1, n));
-  const demos = new Map();
+  let activeDemo;
   const visibility = window.IntersectionObserver && new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) demos.get(entry.target.closest('.project'))?.pause();
+      if (!entry.isIntersecting && entry.target === activeDemo?.player) stopDemo();
     }
   });
 
-  // Each preview has one six-second timeline. Only the visible player runs.
+  function stopDemo() {
+    if (!activeDemo) return;
+    cancelAnimationFrame(activeDemo.frame);
+    activeDemo.render(1);
+    activeDemo = null;
+  }
+
   function createDemo(project) {
     const art = project.querySelector('.project-art');
     const stage = art.querySelector('.demo-stage');
@@ -21,64 +27,54 @@
     art.dataset.art = project.id;
     const player = document.createElement('div');
     player.className = 'demo-player';
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'demo-toggle';
-    toggle.innerHTML = '<span></span><span class="demo-track"><i></i></span><span></span>';
-    const [label, track, clock] = toggle.children;
-    const title = project.querySelector('h3').textContent;
     art.before(player);
-    player.append(art, toggle);
+    player.append(art);
     const draw = scene(project.id, art);
-    let elapsed = 0, frame = 0, hovering = false;
 
-    function render() {
-      const t = elapsed / duration;
-      track.firstChild.style.transform = 'scaleX(' + t + ')';
-      const time = '0:0' + Math.floor(elapsed / 1000) + ' / 0:06';
-      if (clock.textContent !== time) clock.textContent = time;
+    function render(t) {
       if (stage) {
         const opacity = clamp(Math.min(t, 1 - t) * 12);
         stage.style.opacity = opacity;
         stage.firstElementChild.style.transform = 'translateY(' + (1 - opacity) * 10 + '%)';
       }
-      if (elapsed) draw(t);
+      draw(t);
     }
-    function status() {
-      const action = frame ? 'Ⅱ Pause' : elapsed === duration ? '↻ Replay' : elapsed ? '▶ Resume' : '▶ Play demo';
-      label.textContent = action;
-      toggle.setAttribute('aria-label', action.slice(2) + ' — ' + title);
-    }
-    function pause() {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      hovering = false;
-      status();
-    }
-    function play() {
-      if (frame) return;
-      if (elapsed >= duration) elapsed = 0;
-      const start = performance.now() - elapsed;
+
+    function play(loop) {
+      if (reduced.matches || document.hidden || document.querySelector('dialog[open]')) return;
+      if (activeDemo?.player === player) return;
+      stopDemo();
+      const start = performance.now();
       function tick(now) {
-        elapsed = Math.min(duration, Math.max(0, now - start));
-        render();
-        if (elapsed === duration) pause();
-        else frame = requestAnimationFrame(tick);
+        const elapsed = Math.max(0, now - start);
+        if (!loop && elapsed >= duration) return stopDemo();
+        render((elapsed % duration) / duration);
+        activeDemo.frame = requestAnimationFrame(tick);
       }
-      frame = requestAnimationFrame(tick);
-      status();
+      activeDemo = { player, render, frame: requestAnimationFrame(tick) };
+    }
+
+    function leave() {
+      if (activeDemo?.player === player) stopDemo();
     }
     player.addEventListener('pointerenter', event => {
-      if (!frame && event.pointerType === 'mouse' && !reduced.matches && !document.querySelector('dialog[open]')) {
-        hovering = true;
-        play();
-      }
+      if (event.pointerType === 'mouse') play(true);
     });
-    player.addEventListener('pointerleave', () => { if (hovering) pause(); });
-    toggle.addEventListener('click', () => frame ? pause() : play());
+    player.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse') leave();
+    });
+    // Touch devices can play one pass without a persistent control.
+    art.addEventListener('pointerup', event => {
+      if (event.pointerType === 'touch' || event.pointerType === 'pen') play(false);
+    });
+    player.addEventListener('focusin', event => {
+      if (event.target.matches(':focus-visible')) play(true);
+    });
+    player.addEventListener('focusout', leave);
+
     // The reader reuses a still from this preview, without seeking the live player.
     project.addEventListener('case-frame', event => {
-      pause();
+      leave();
       const { image, progress } = event.detail;
       const layer = image.querySelector('.demo-stage');
       if (layer) {
@@ -87,10 +83,7 @@
       }
       if (progress || !layer) scene(project.id, image)(progress);
     });
-    demos.set(project, { play, pause });
     visibility?.observe(player);
-    render();
-    status();
   }
 
   function scene(id, art) {
@@ -127,7 +120,7 @@
       case 'growthos':
         return t => {
           find('.demo-email').textContent = 'alex@example.com'.slice(0, Math.floor(clamp((t - .12) * 2) * 16));
-          find('.demo-submit').textContent = t < .65 ? 'Sign up →' : '✓ On the list';
+          find('.demo-submit').textContent = t < .65 ? 'Book demo →' : '✓ Request sent';
         };
       case 'clothing-store':
         return t => {
@@ -153,12 +146,10 @@
     }
   }
 
-  function pauseAll() {
-    demos.forEach(demo => demo.pause());
-  }
   projects.forEach(createDemo);
-  reduced.addEventListener('change', pauseAll);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAll(); });
+  reduced.addEventListener('change', stopDemo);
+  document.addEventListener('visibilitychange', stopDemo);
+  window.addEventListener('blur', stopDemo);
 
   // Derive the index from the articles so every project also works without JS.
   const buttons = projects.map((project, index) => {
@@ -175,7 +166,6 @@
         select(project);
         history.replaceState(null, '', '#' + project.id);
         if (!reduced.matches) {
-          demos.get(project)?.play();
           project.animate([{ opacity: .25, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
             { duration: 265, easing: 'ease-out' });
         }
@@ -190,7 +180,7 @@
 
   function select(active) {
     projects.forEach((project, index) => {
-      if (project !== active && !project.hidden) demos.get(project)?.pause();
+      if (project !== active && !project.hidden) stopDemo();
       project.hidden = project !== active;
       buttons[index].setAttribute('aria-pressed', String(project === active));
     });
