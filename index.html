@@ -63,6 +63,15 @@
   <video class="code-backdrop" aria-hidden="true" muted loop playsinline preload="none"
     poster="pictures/code-scroll-poster.webp" src="pictures/code-scroll.mp4"></video>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="processor-progress" aria-hidden="true" hidden>
+    <svg viewBox="0 0 32 170" fill="none" stroke-width="2" stroke-linejoin="round">
+      <defs><path id="circuit" d="M16 5 27 16V55L10 72V104L22 116V146L16 152V165" pathLength="1"/></defs>
+      <use href="#circuit" stroke="var(--line)"/>
+      <use href="#circuit" stroke="var(--sky)" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+      <circle r="4" cx="16" cy="5"/>
+    </svg>
+    <span>0%</span>
+  </div>
   <header class="masthead">
     <a class="wordmark" href="#home" aria-label="Ranveersingh Pawar, home">rp<span>.</span></a>
     <nav aria-label="Main navigation">
@@ -71,10 +80,25 @@
       <a href="#about">About</a>
       <a href="#contact">Contact ↗</a>
     </nav>
+    <button class="palette-trigger" type="button" aria-label="Open commands" aria-keyshortcuts="Control+k Meta+k"
+      aria-haspopup="dialog" aria-controls="commands" hidden>
+      <span aria-hidden="true">&gt;_</span><kbd>Ctrl K</kbd>
+    </button>
     <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
       <span aria-hidden="true" class="theme-glyph"></span>
     </button>
   </header>
+  <dialog id="commands" aria-label="Portfolio commands" data-lenis-prevent>
+    <div class="palette-search">
+      <span class="accent" aria-hidden="true">&gt;_</span>
+      <input type="text" role="combobox" aria-label="Search commands" placeholder="Search commands…"
+        autocomplete="off" spellcheck="false" aria-controls="command-list" aria-expanded="true" autofocus>
+      <button type="button" aria-label="Close commands"><kbd>Esc</kbd></button>
+    </div>
+    <div id="command-list" role="listbox" aria-label="Commands"></div>
+    <p class="palette-empty" hidden>No matching commands</p>
+    <div class="palette-help"><span>↑ ↓ Move</span><span>↵ Select</span><span role="status"></span></div>
+  </dialog>
   <main id="main">
     <section class="hero" aria-labelledby="headline">
       <div>
@@ -96,11 +120,23 @@
       </header>
       <div class="showcase">
         <div class="project-list" role="group" aria-label="Choose a project" hidden></div>
-        <div class="project-detail" aria-live="polite" aria-atomic="true">
+        <div class="project-detail">
           <article id="fitmart" class="project">
             <div class="project-art">
               <img src="pictures/fitmart.png" alt="FitMart storefront with the headline “Everything fitness. Nothing extra.”">
               <b aria-hidden="true">FitMart</b>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="demo-sheet">
+                  <small>Exercise library / Strength</small>
+                  <strong>Dumbbell press</strong>
+                  <svg viewBox="0 0 300 82" fill="#1c1917">
+                    <g><rect x="61" y="37" width="178" height="8" rx="4"/>
+                      <path d="M75 16h14v50H75zM93 10h18v62H93zM189 10h18v62h-18zM211 16h14v50h-14z"/>
+                    </g>
+                  </svg>
+                  <div class="demo-row">12 kg × 10 reps <span></span></div>
+                </div>
+              </div>
             </div>
             <p class="meta">Open-source contribution / MERN</p>
             <h3>FitMart</h3>
@@ -132,6 +168,14 @@
                   <path stroke="white" stroke-width="5" fill="none" d="M72 77l26 -26m-23 0h23v23"/>
                 </g>
               </svg>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="demo-sheet">
+                  <small>Résumé / Experience</small>
+                  <del>Worked on reports using Python.</del>
+                  <small>Suggested rewrite</small>
+                  <strong></strong>
+                </div>
+              </div>
             </div>
             <p class="meta">Career tools / AI</p>
             <h3>ResumeReWriter</h3>
@@ -157,7 +201,7 @@
                   <circle cx="237" cy="150" r="97" pathLength="28" stroke="#8f2c23"/>
                   <path d="M334 150a97 97 0 0 1 -165.59 68.59" pathLength="10.5" stroke="#fa4021"/>
                 </g>
-                <circle cx="215" cy="55.5" r="14" fill="#fa4021"/>
+                <circle class="cycle-marker" cx="215" cy="55.5" r="14" fill="#fa4021"/>
                 <text x="237" y="168" fill="#8f2c23" text-anchor="middle" font-family="Arial, sans-serif" font-size="56" font-weight="bold">28</text>
               </svg>
             </div>
@@ -180,6 +224,15 @@
           <article id="expense-tracker" class="project">
             <div class="project-art">
               <img src="pictures/personal-expense-tracker.png" alt="Expense dashboard with spending by category and day">
+              <div class="demo-stage" aria-hidden="true">
+                <div class="demo-sheet">
+                  <div class="demo-row"><strong>Overview</strong><small>December 2026</small></div>
+                  <div class="demo-balance"><div class="demo-ring"></div>
+                    <div><small>Money left</small><strong></strong><span></span></div>
+                  </div>
+                </div>
+                <div class="demo-receipt"></div>
+              </div>
             </div>
             <p class="meta">Personal finance / Budgeting</p>
             <h3>Personal Expense Tracker</h3>
@@ -205,6 +258,14 @@
                 <path fill="#eef7ff" d="M384 59h28v191h-28z"/>
                 <text x="57" y="94" fill="#eef7ff" font-family="Arial, sans-serif" font-size="45" font-weight="bold">GrowthOS</text>
               </svg>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="demo-sheet">
+                  <small>GrowthOS / Early access</small>
+                  <strong>Join the waitlist</strong>
+                  <div class="demo-email"></div>
+                  <span class="demo-submit"></span>
+                </div>
+              </div>
             </div>
             <p class="meta">Landing page / SaaS</p>
             <h3>GrowthOS</h3>
@@ -235,6 +296,15 @@
                   <use href="#letter" x="364" y="94" fill="#fff4ed"/>
                 </g>
               </svg>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="demo-sheet">
+                  <small>Outreach plan / SaaS</small>
+                  <strong>First contact</strong>
+                  <div class="demo-row">01　Audience <span>Agency founders</span></div>
+                  <div class="demo-row">02　Channel <span>Email</span></div>
+                  <div class="demo-row">03　Offer <span>Workflow audit</span></div>
+                </div>
+              </div>
             </div>
             <p class="meta">Strategy / Outreach</p>
             <h3>Growth &amp; Outbound Marketing</h3>
@@ -255,6 +325,15 @@
           <article id="clothing-store" class="project">
             <div class="project-art">
               <img src="pictures/clothing-store.png" alt="Clothing store landing page">
+              <div class="demo-stage" aria-hidden="true">
+                <div class="demo-shirt">
+                  <svg viewBox="0 0 200 180">
+                    <path d="M70 10Q100 38 130 10L164 20 197 76 162 96 151 80 154 170H46L49 80 38 96 3 76 36 20Z" fill="currentColor" stroke="#111" stroke-width="2"/>
+                    <text x="100" y="88" text-anchor="middle" font-size="21" font-weight="900">YOLO</text>
+                  </svg>
+                  <div><small>YOLO ORGNLS</small><strong>Oversized<br>tees</strong><span></span></div>
+                </div>
+              </div>
             </div>
             <p class="meta">Retail / Web design</p>
             <h3>Clothing Store Landing Page</h3>
@@ -274,6 +353,16 @@
           <article id="fitness-tracker" class="project">
             <div class="project-art">
               <img src="pictures/fitness-tracker.png" alt="Training activity dashboard">
+              <div class="demo-stage" aria-hidden="true">
+                <div class="demo-sheet">
+                  <div class="demo-row"><strong>Weight trend</strong><span></span></div>
+                  <svg viewBox="0 0 300 95" fill="none">
+                    <path d="M0 15H300M0 45H300M0 75H300" stroke="#cedde7" stroke-dasharray="4"/>
+                    <path d="M0 75C60 46 110 15 185 15H300" pathLength="1" stroke="#00a997" stroke-width="4" stroke-dasharray="1"/>
+                  </svg>
+                  <small>Mar 8 — Mar 9</small>
+                </div>
+              </div>
             </div>
             <p class="meta">Fitness / Interface</p>
             <h3>Fitness Tracker</h3>
@@ -301,6 +390,15 @@
                   <path d="M365 179l49 49"/>
                 </g>
               </svg>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="demo-sheet">
+                  <small>Kaagaz / SEO audit</small>
+                  <strong>Search review</strong>
+                  <div class="demo-row">Search visibility <span>Rankings</span></div>
+                  <div class="demo-row">Content <span>Keyword gaps</span></div>
+                  <div class="demo-row">Technical SEO <span>Indexing</span></div>
+                </div>
+              </div>
             </div>
             <p class="meta">Research / SEO</p>
             <h3>SEO Audit — Kaagaz</h3>
@@ -456,9 +554,42 @@
     </section>
   </main>
   <footer><span>Ranveersingh Pawar</span><button class="motion-control" type="button" hidden>Play background</button><a href="#home">Back to top ↑</a></footer>
+  <dialog id="case-study" aria-labelledby="case-title" data-lenis-prevent>
+    <div class="case-page">
+      <header class="case-bar">
+        <button type="button" data-close autofocus>← Selected work</button>
+        <span class="meta" id="case-number"></span>
+        <button type="button" data-close aria-label="Close case study">×</button>
+      </header>
+      <div class="case-feature">
+        <div class="case-intro">
+          <p class="meta"></p>
+          <h2 id="case-title"></h2>
+          <p class="case-summary"></p>
+          <div class="case-links"></div>
+        </div>
+        <div class="case-art" aria-hidden="true"></div>
+      </div>
+      <div class="case-chapters" role="group" aria-label="Case study chapters">
+        <button type="button" aria-controls="case-copy">01 Problem</button>
+        <button type="button" aria-controls="case-copy">02 Build</button>
+        <button type="button" aria-controls="case-copy">03 Result</button>
+      </div>
+      <div id="case-copy" aria-live="polite" aria-atomic="true">
+        <h3></h3>
+        <p></p>
+      </div>
+      <div class="case-bar">
+        <button type="button" data-close>← Back to work</button>
+        <button type="button" class="case-next">Next chapter →</button>
+      </div>
+    </div>
+  </dialog>
   <script src="work.js"></script>
+  <script src="case-studies.js"></script>
   <script src="activity.js"></script>
   <script src="script.js"></script>
   <script src="navigation.js"></script>
+  <script src="magnetic.js"></script>
 </body>
 </html>

@@ -74,7 +74,22 @@
     headings.forEach(heading => observer?.observe(heading));
   }
 
-  function scribble(target) {
+  function moveTo(target) {
+    // Reveal a project before measuring its position, while the wipe covers the page.
+    if (target.matches('.project')) target.dispatchEvent(new Event('show-project'));
+    const hash = '#' + target.id;
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    const destination = target.closest('.project-detail') || target;
+    if (lenis && !reduced.matches) lenis.scrollTo(destination, { immediate: true });
+    else destination.scrollIntoView({ behavior: 'instant' });
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+    target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+  }
+
+  function navigate(target) {
+    if (document.querySelector('.page-stroke')) return;
+    if (reduced.matches) return moveTo(target);
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     const path = document.createElementNS(ns, 'path');
@@ -110,13 +125,7 @@
 
       if (revealing && !moved) {
         moved = true;
-        const hash = '#' + target.id;
-        if (location.hash !== hash) history.pushState(null, '', hash);
-        if (lenis) lenis.scrollTo(target, { immediate: true });
-        else target.scrollIntoView({ behavior: 'instant' });
-        target.setAttribute('tabindex', '-1');
-        target.focus({ preventScroll: true });
-        target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+        moveTo(target);
       }
       if (progress < 1) {
         requestAnimationFrame(draw);
@@ -136,8 +145,127 @@
     const target = document.getElementById(link.hash.slice(1));
     if (!target) return;
     event.preventDefault();
-    if (!document.querySelector('.page-stroke')) scribble(target);
+    navigate(target);
   });
+
+  function setupPalette() {
+    const dialog = document.getElementById('commands');
+    const trigger = document.querySelector('.palette-trigger');
+    if (!dialog.showModal) return;
+    const input = dialog.querySelector('input');
+    const list = dialog.querySelector('[role=listbox]');
+    const empty = dialog.querySelector('.palette-empty');
+    const count = dialog.querySelector('[role=status]');
+    const theme = document.querySelector('.theme-toggle');
+    const commands = [
+      ['01', 'Explore selected work', 'projects'],
+      ['02', 'View tech skills', 'skills'],
+      ['03', 'GitHub activity', 'github-activity'],
+      ['04', 'About me', 'about'],
+      ['05', 'Get in touch', 'contact'],
+      ['◐', 'Switch theme'],
+      ['06', 'Beyond the screen', 'fitness'],
+      ['↖', 'Return home', 'home'],
+      ...Array.from(document.querySelectorAll('.project'), project =>
+        ['↳', project.querySelector('h3').textContent, project.id])
+    ];
+    let active, results;
+
+    function highlight(option, scroll = true) {
+      active?.setAttribute('aria-selected', 'false');
+      active = option;
+      if (!active) return input.removeAttribute('aria-activedescendant');
+      active.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', active.id);
+      if (scroll) active.scrollIntoView({ block: 'nearest' });
+    }
+
+    const options = commands.map(([key, name, id], index) => {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.tabIndex = -1;
+      option.id = 'command-' + index;
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.dataset.key = key;
+      option.textContent = name;
+      option.addEventListener('pointermove', event => {
+        if (event.pointerType === 'mouse' && active !== option) highlight(option, false);
+      });
+      option.addEventListener('click', () => {
+        if (!id) {
+          theme.click();
+          input.focus();
+          return;
+        }
+        dialog.close();
+        navigate(document.getElementById(id));
+      });
+      list.append(option);
+      return option;
+    });
+
+    function filter() {
+      const query = input.value.toLowerCase().trim();
+      results = options.filter((option, index) => {
+        const [, name, id] = commands[index];
+        const terms = [name, id, option.textContent].join(' ').toLowerCase();
+        option.hidden = !query.split(/\s+/).every(term => terms.includes(term));
+        return !option.hidden;
+      });
+      empty.hidden = results.length > 0;
+      count.textContent = results.length + (results.length === 1 ? ' match' : ' matches');
+      list.scrollTop = 0;
+      highlight(results[0], false);
+    }
+
+    function syncTheme() {
+      const mode = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      options.find((_, i) => !commands[i][2]).textContent = 'Switch to ' + mode + ' mode';
+      filter();
+    }
+    new MutationObserver(syncTheme).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme']
+    });
+
+    function toggle() {
+      if (dialog.open) return dialog.close();
+      if (document.querySelector('.page-stroke, dialog[open]')) return;
+      input.value = '';
+      syncTheme();
+      lenis?.stop();
+      dialog.showModal();
+      input.focus();
+    }
+    trigger.hidden = false;
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) trigger.querySelector('kbd').textContent = '⌘ K';
+    trigger.addEventListener('click', toggle);
+    dialog.querySelector('.palette-search button').addEventListener('click', toggle);
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => lenis?.start());
+    document.addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.altKey) {
+        event.preventDefault();
+        if (!event.repeat) toggle();
+      }
+    });
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', event => {
+      if (!active || event.isComposing) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        active.click();
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const next = results.indexOf(active) + (event.key === 'ArrowDown' ? 1 : -1);
+        highlight(results[(next + results.length) % results.length]);
+      }
+    });
+  }
+
+  setupPalette();
 
   function start() {
     observeHeadings();

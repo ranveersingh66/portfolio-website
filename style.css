@@ -183,6 +183,91 @@ h1 { font-size: clamp(3.7rem, 7.3vw, 7.4rem); letter-spacing: -.07em; font-weigh
   pointer-events: none;
 }
 .stage.has-sculpture .stage-mark { visibility: hidden; }
+.processor-progress {
+  position: fixed;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 40px;
+  text-align: center;
+  pointer-events: none;
+  color: var(--link);
+  font: 500 clamp(.625rem, 1vw, .8rem) var(--mono);
+}
+.processor-progress svg { display: block; margin: 0 auto .5rem; height: min(20vh, 16vw, 170px); }
+.processor-progress circle { fill: var(--red); }
+
+/* Command palette */
+.palette-trigger, #commands button {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.palette-trigger:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font: 500 1rem var(--mono);
+}
+.palette-trigger:hover, #commands button:hover { color: var(--link); }
+.palette-trigger kbd, #commands kbd {
+  padding: .2rem .4rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font: 500 .7rem var(--mono);
+}
+#commands {
+  width: min(504px, 94vw);
+  max-width: none;
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 18px 64px #02132242;
+  color: var(--text);
+  font: 500 .75rem var(--mono);
+  overscroll-behavior: contain;
+}
+#commands::backdrop { background: rgb(5 16 30 / .32); backdrop-filter: blur(4px); }
+.palette-search, .palette-help { display: flex; align-items: center; gap: .75rem; padding: .4rem 1rem; }
+.palette-search { border-bottom: 1px solid var(--line); }
+.palette-search .accent { font-size: 1.3rem; }
+#commands input { min-width: 0; padding: .5rem 0; border: none; font: 500 1rem var(--mono); }
+#commands input::placeholder { color: var(--muted); font-size: .85rem; }
+#commands input:focus-visible { outline: none; box-shadow: inset 0 -2px var(--sky); }
+#command-list { max-height: min(280px, 52dvh); overflow-y: auto; padding: .5rem; overscroll-behavior: contain; }
+#commands [role=option]:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr 1rem;
+  gap: .5rem;
+  align-items: center;
+  width: 100%;
+  padding: .45rem .65rem;
+  border-radius: 6px;
+  font: 600 .95rem/1.25 var(--display);
+  text-align: left;
+  letter-spacing: -.02em;
+}
+#commands [role=option]::before { content: attr(data-key); color: var(--muted); font: .75rem var(--mono); }
+#commands [aria-selected=true] { background: light-dark(#e3f3ff,#143450); box-shadow: inset 3px 0 var(--sky); color: var(--link); }
+#commands [aria-selected=true]::after { content: "↵"; font: 1rem var(--mono); }
+.palette-help { color: var(--muted); border-top: 1px solid var(--line); font-size: .7rem; padding-block: .8rem; }
+.palette-help [role=status] { margin-left: auto; color: var(--link); }
+.palette-empty { padding: .25rem 1rem 1.25rem; }
+@media (max-width: 650px) {
+  .palette-trigger kbd { display: none; }
+  .palette-trigger:not([hidden]) { min-width: 32px; justify-content: center; }
+  .masthead nav a[href="#home"] { display: none; }
+}
+@media (max-width: 380px) {
+  .palette-search, .palette-help { gap: .4rem; padding-inline: .65rem; }
+}
 
 /* The same canvas moves from the terminal into the hero. */
 html:has(.boot[open]) { overflow: hidden; padding-inline-end: var(--boot-gutter); }
@@ -268,12 +353,14 @@ main > section + section, footer { border-top: 1px solid var(--line); padding-bl
   clip-path: inset(0 -100vmax);
 }
 /* Reserve only the space missing from the right viewport margin. */
-main:has(.has-sculpture) :is(#projects, #github-activity) {
-  padding-inline-end: max(0px, clamp(min(21vw, 100px), 11vw, 164px) - (50vw - 50%));
+main:has(.has-sculpture) {
+  --processor-space: max(0px, clamp(min(21vw, 100px), 11vw, 164px) - (50vw - 50%));
 }
+main > section + section { padding-inline-end: var(--processor-space, 0); }
 .section-head { align-items: baseline; margin-bottom: 1.7rem; }
 .meta { color: var(--muted); }
-#contact { background: var(--sky); padding-inline: clamp(1rem, 4vw, 3rem); }
+#contact { background: var(--sky); padding-inline: clamp(1rem, 4vw, 3rem); margin-inline-end: var(--processor-space, 0); }
+#contact nav { flex-wrap: wrap; }
 #contact p { color: var(--text); }
 #contact .button { background: var(--text); color: var(--bg); }
 #contact nav a:hover { text-decoration: underline; color: var(--text); }
@@ -445,4 +532,40 @@ footer { font-size: .75rem; padding-block: 2rem; }
   }
   :root :is(a[href], button) { cursor: var(--cursor-active); }
   input, textarea, [contenteditable="true"] { cursor: text; }
+}
+
+/* The brackets move with the control. The red point marks the actual click position. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root.has-magnet, :root.has-magnet body, :root.has-magnet body *, :root.has-magnet :is(a[href], button) { cursor: none; }
+  .magnetic-cursor {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 11;
+    width: 6px;
+    height: 6px;
+    margin: -3px;
+    background: var(--red);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .pulled { position: relative; }
+  .pulled::before, .pulled::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: .55rem;
+    height: .55rem;
+    border: solid var(--link);
+    border-width: 0 0 2px 2px;
+    pointer-events: none;
+    animation: bracket-in .24s cubic-bezier(.2,.85,.25,1) both;
+  }
+  .pulled::before { right: calc(100% + .35rem); rotate: 45deg; translate: 0 -50%; }
+  .pulled::after { left: calc(100% + .35rem); rotate: 225deg; translate: 0 -50%; }
+  #contact .pulled { --link: var(--text); }
+  @keyframes bracket-in {
+    from { opacity: 0; scale: .55; translate: var(--entry, 10px) -50%; }
+    to { opacity: 1; scale: 1; translate: 0 -50%; }
+  }
+  .pulled::after { --entry: -10px; }
 }

@@ -170,54 +170,13 @@
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const labelMaterial = new THREE.MeshBasicMaterial({ map: texture, color: 0x172a3d, transparent: true, depthWrite: false });
     const labelWidth = spreaderWidth * 0.9;
-    const glyphWidth = labelWidth / word.length;
-    const glyphHeight = labelWidth * lettering.height / lettering.width;
-    const glyphs = Array.from(word, (_, index) => {
-      const geometry = new THREE.PlaneGeometry(glyphWidth, glyphHeight);
-      const uv = geometry.attributes.uv;
-      for (let v = 0; v < uv.count; v++) uv.setX(v, (index + uv.getX(v)) / word.length);
-      const faces = [];
-      for (let face = 0; face < 4; face++) {
-        const label = new THREE.Mesh(geometry, labelMaterial);
-        label.rotation.y = face * Math.PI / 2;
-        label.position.y = layerThickness / 2;
-        label.translateZ(spreaderWidth / 2 + 0.002);
-        label.translateX((index + 0.5) * glyphWidth - labelWidth / 2);
-        spreader.add(label);
-        faces.push(label);
-      }
-      const falling = new THREE.Mesh(geometry, labelMaterial.clone());
-      falling.quaternion.copy(camera.quaternion);
-      falling.material.depthTest = false;
-      falling.renderOrder = 1;
-      scene.add(falling);
-      return { faces, falling, release: 0 };
-    });
-    const cameraUp = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
-    const startPoint = new THREE.Vector3();
-    const endPoint = new THREE.Vector3();
-    function placeLetters() {
-      for (const [index, glyph] of glyphs.entries()) {
-        const start = 0.08 + (word.length - index - 1) * 0.075;
-        const release = THREE.MathUtils.smoothstep(pose.progress, start, start + 0.30);
-        if (!release && !glyph.release) {
-          glyph.falling.visible = false;
-          continue;
-        }
-        if (!glyph.release || !glyph.origin) {
-          chip.updateWorldMatrix(true, true);
-          const facing = Math.atan2(camera.position.x, camera.position.z) - chip.rotation.y;
-          const side = THREE.MathUtils.euclideanModulo(Math.round(facing / (Math.PI / 2)), 4);
-          glyph.origin = glyph.faces[side];
-        }
-        for (const face of glyph.faces) face.visible = release === 0;
-        glyph.falling.visible = release > 0;
-        glyph.release = release;
-        glyph.origin.getWorldPosition(startPoint);
-        endPoint.copy(cameraUp).multiplyScalar(chip.position.y * cameraUp.y - 1.48 - index * 0.86);
-        glyph.falling.position.lerpVectors(startPoint, endPoint, release);
-        glyph.falling.scale.setScalar(1 + 3.4 * release);
-      }
+    const labelGeometry = new THREE.PlaneGeometry(labelWidth, labelWidth * lettering.height / lettering.width);
+    for (let face = 0; face < 4; face++) {
+      const label = new THREE.Mesh(labelGeometry, labelMaterial);
+      label.rotation.y = face * Math.PI / 2;
+      label.position.y = layerThickness / 2;
+      label.translateZ(spreaderWidth / 2 + 0.002);
+      spreader.add(label);
     }
 
     // Six contacts per edge. Trace geometry stays fixed to the substrate.
@@ -250,24 +209,18 @@
     function draw() {
       const t = pose.progress;
       const ease = THREE.MathUtils.smoothstep;
-      // Assembly leaves the lettering attached. Only scrolling releases the letters.
       const open = boot ? 1 - boot.assembly : 0;
-      chip.position.y = -0.23 + 0.96 * ease(t, 0, 1) - 0.49 * open;
+      chip.position.y = -0.23 - 0.86 * ease(t, 0, .9) - 0.49 * open;
       spreader.position.y = 0.29 + 0.76 * ease(t, 0.18, 1) + 0.52 * open;
       die.position.y = spreader.position.y + layerThickness + 0.01 + 0.85 * ease(t, 0, 0.84) + 0.55 * open;
       // Frame the assembled chip tightly, leaving room for the lifted die and outer pins.
       const aspect = stage.clientWidth / stage.clientHeight;
-      placeLetters();
-      const wordDepth = glyphs.reduce((depth, { falling }) => falling.visible
-        ? Math.max(depth, camera.position.dot(cameraUp) - falling.position.dot(cameraUp) + glyphHeight * falling.scale.y / 2)
-        : depth, 0);
-      const halfHeight = Math.max(wordDepth / 3, 1.48 + 0.4 * open + 2.05 * ease(t, 0, 0.85),
-        (1.94 + 0.46 * ease(t, 0.28, 0.965)) / aspect);
+      const halfHeight = Math.max(1.48 + 0.4 * open + 0.9 * ease(t, 0, .85),
+        (1.94 + 0.46 * ease(t, .28, .965)) / aspect);
       camera.left = -halfHeight * aspect;
       camera.right = halfHeight * aspect;
       camera.top = halfHeight;
-      // Reserve a second stage-height below the chip for the vertical word.
-      camera.bottom = -3 * halfHeight;
+      camera.bottom = -halfHeight;
       camera.updateProjectionMatrix();
       for (let edge = 0; edge < 4; edge++) {
         pin.rotation.y = edge * Math.PI / 2;
@@ -286,7 +239,28 @@
     const canvas = renderer.domElement;
     canvas.className = 'floating-sculpture';
     canvas.setAttribute('aria-hidden', 'true');
-    const clearSections = document.querySelectorAll('#projects, #github-activity');
+    const work = document.getElementById('projects');
+    const indicator = document.querySelector('.processor-progress');
+    const circuit = indicator.querySelector('path');
+    const length = circuit.getTotalLength();
+    const fill = indicator.querySelector('use[stroke-dasharray]');
+    const dot = indicator.querySelector('circle');
+    const percentage = indicator.querySelector('span');
+
+    function updateIndicator(x, y, opacity) {
+      indicator.hidden = opacity <= 0;
+      if (indicator.hidden) return;
+      const distance = document.documentElement.scrollHeight - innerHeight;
+      const progress = THREE.MathUtils.clamp(scrollY / Math.max(1, distance), 0, 1);
+      const point = circuit.getPointAtLength(length * progress);
+      indicator.style.transform = `translate3d(${x - 20}px, ${y}px, 0)`;
+      indicator.style.opacity = opacity;
+      fill.setAttribute('stroke-dashoffset', 1 - progress);
+      dot.setAttribute('cx', point.x);
+      dot.setAttribute('cy', point.y);
+      const value = Math.round(progress * 100) + '%';
+      if (percentage.textContent !== value) percentage.textContent = value;
+    }
     let positionFrame = 0;
     function positionCanvas() {
       positionFrame = 0;
@@ -295,12 +269,11 @@
       const width = document.documentElement.clientWidth;
       const fullWidth = Math.min(220, Math.max(96, width * 0.18), innerHeight * 0.4);
       let dockWidth = fullWidth;
-      // Ease into the available gutter before the chip or its letters reach the content.
-      for (const section of clearSections) {
-        const bounds = section.getBoundingClientRect();
-        const distance = Math.max(-bounds.bottom, bounds.top - inset - 2 * fullWidth, 0);
-        if (distance >= fullWidth) continue;
-        const gutter = width - bounds.right + parseFloat(getComputedStyle(section).paddingRight);
+      // All sections after the hero share the same gutter.
+      const bounds = work.getBoundingClientRect();
+      const distance = bounds.top - inset - 2 * fullWidth;
+      if (distance < fullWidth) {
+        const gutter = width - bounds.right + parseFloat(getComputedStyle(work).paddingRight);
         const fit = Math.max(1, gutter - 2 * inset);
         const ease = THREE.MathUtils.smoothstep(distance, 0, fullWidth);
         dockWidth = Math.min(dockWidth, THREE.MathUtils.lerp(fit, fullWidth, ease));
@@ -321,25 +294,23 @@
         scale += (fit - scale) * amount;
       }
       canvas.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+      const visible = !boot?.dialog.open && rect.top < inset && scrollY > 0;
+      updateIndicator(x + rect.width * scale / 2, y + rect.height * scale * .95,
+        visible ? THREE.MathUtils.smoothstep(blend, .8, 1) : 0);
     }
     function schedulePosition() {
       if (!positionFrame) positionFrame = requestAnimationFrame(positionCanvas);
     }
     function resize() {
-      renderer.setSize(stage.clientWidth, stage.clientHeight * 2, false);
+      renderer.setSize(stage.clientWidth, stage.clientHeight, false);
       canvas.style.width = stage.clientWidth + 'px';
-      canvas.style.height = stage.clientHeight * 2 + 'px';
+      canvas.style.height = stage.clientHeight + 'px';
       positionCanvas();
       draw();
     }
-    function updateLetterInk() {
-      for (const { falling } of glyphs) falling.material.color.set(style.getPropertyValue('--text').trim());
-    }
-    updateLetterInk();
     resize();
     new MutationObserver(() => {
       red.color.set(style.getPropertyValue('--red').trim());
-      updateLetterInk();
       draw();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     if (boot?.dialog.open) {
@@ -357,6 +328,7 @@
     window.addEventListener('resize', schedulePosition);
     reduced.addEventListener('change', schedulePosition);
     new ResizeObserver(resize).observe(stage);
+    new ResizeObserver(schedulePosition).observe(document.body);
     let lastTurnTime;
     function turn(time) {
       if (boot?.dialog.open) {
@@ -365,7 +337,6 @@
         draw();
       } else if (lastTurnTime !== undefined) {
         chip.rotation.y += Math.min(time - lastTurnTime, 100) * Math.PI * 2 / 48000;
-        placeLetters();
         renderer.render(scene, camera);
       }
       lastTurnTime = time;
