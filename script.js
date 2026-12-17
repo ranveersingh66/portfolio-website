@@ -2,6 +2,8 @@
   // Start the terminal while deferred animation libraries load.
   const ready = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = navigator.connection?.saveData || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+  const reader = document.getElementById('case-study');
   const boot = startBoot();
 
   function startBoot() {
@@ -71,7 +73,8 @@
       dialog.style.setProperty('--assembly', state.assembly);
       const label = progress < .5 ? 'Terminal' : progress < .68 ? 'Assembling processor' : 'Opening portfolio';
       if (status.textContent !== label) status.textContent = label;
-      percent.textContent = Math.floor(progress * 100) + '%';
+      const value = Math.floor(progress * 100) + '%';
+      if (percent.textContent !== value) percent.textContent = value;
       frame = requestAnimationFrame(tick);
     }
     dialog.showModal();
@@ -85,11 +88,13 @@
   function setupBackground() {
     const video = document.querySelector('.code-backdrop');
     const control = document.querySelector('.motion-control');
+    if (compact || matchMedia('(max-width: 740px)').matches) video.src = 'pictures/code-scroll-small.mp4';
     let playing = !reduced.matches;
+    let warmingUp = !!boot;
 
     function sync() {
       control.textContent = playing ? 'Pause background' : 'Play background';
-      if (!playing || document.hidden) {
+      if (warmingUp || !playing || document.hidden || reader.open) {
         video.pause();
         return;
       }
@@ -103,6 +108,17 @@
     control.addEventListener('click', () => { playing = !playing; sync(); });
     reduced.addEventListener('change', () => { playing = !reduced.matches; sync(); });
     document.addEventListener('visibilitychange', sync);
+    new MutationObserver(sync).observe(reader, { attributes: true, attributeFilter: ['open'] });
+    // Give fonts, the first project and Three.js a head start under the opaque intro.
+    if (boot) {
+      const start = () => {
+        clearTimeout(timer);
+        warmingUp = false;
+        sync();
+      };
+      const timer = setTimeout(start, 1600);
+      boot.finished.then(() => { if (warmingUp) start(); });
+    }
     sync();
   }
   setupBackground();
@@ -110,7 +126,6 @@
   async function buildSculpture(stage) {
     const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.175.0/build/three.module.min.js');
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-3, 3, 3, -3, 0.1, 30);
     camera.position.set(4, 3.3, 6);
@@ -206,7 +221,8 @@
     const pose = { progress: 0 };
     const facing = Math.atan2(camera.position.x, camera.position.z);
     chip.rotation.y = facing;
-    function draw() {
+    let aspect, layout;
+    function updatePose() {
       const t = pose.progress;
       const ease = THREE.MathUtils.smoothstep;
       const open = boot ? 1 - boot.assembly : 0;
@@ -214,7 +230,6 @@
       spreader.position.y = 0.29 + 0.76 * ease(t, 0.18, 1) + 0.52 * open;
       die.position.y = spreader.position.y + layerThickness + 0.01 + 0.85 * ease(t, 0, 0.84) + 0.55 * open;
       // Frame the assembled chip tightly, leaving room for the lifted die and outer pins.
-      const aspect = stage.clientWidth / stage.clientHeight;
       const halfHeight = Math.max(1.48 + 0.4 * open + 0.9 * ease(t, 0, .85),
         (1.94 + 0.46 * ease(t, .28, .965)) / aspect);
       camera.left = -halfHeight * aspect;
@@ -233,7 +248,6 @@
         }
       }
       contacts.instanceMatrix.needsUpdate = true;
-      renderer.render(scene, camera);
     }
     // Keep the hero slot in the layout and move the same canvas into the viewport margin.
     const canvas = renderer.domElement;
@@ -250,8 +264,7 @@
     function updateIndicator(x, y, opacity) {
       indicator.hidden = opacity <= 0;
       if (indicator.hidden) return;
-      const distance = document.documentElement.scrollHeight - innerHeight;
-      const progress = THREE.MathUtils.clamp(scrollY / Math.max(1, distance), 0, 1);
+      const progress = THREE.MathUtils.clamp(scrollY / layout.range, 0, 1);
       const point = circuit.getPointAtLength(length * progress);
       indicator.style.transform = `translate3d(${x - 20}px, ${y}px, 0)`;
       indicator.style.opacity = opacity;
@@ -261,32 +274,40 @@
       const value = Math.round(progress * 100) + '%';
       if (percentage.textContent !== value) percentage.textContent = value;
     }
-    let positionFrame = 0;
-    function positionCanvas() {
-      positionFrame = 0;
+    function measure() {
       const rect = stage.getBoundingClientRect();
+      const bounds = work.getBoundingClientRect();
+      const root = document.documentElement;
+      layout = {
+        rect, top: rect.top + scrollY, workTop: bounds.top + scrollY,
+        width: root.clientWidth, range: Math.max(1, root.scrollHeight - innerHeight),
+        gutter: root.clientWidth - bounds.right + parseFloat(getComputedStyle(work).paddingRight),
+        slot: boot?.dialog.open ? boot.slot.getBoundingClientRect() : null
+      };
+      aspect = rect.width / rect.height;
+      canvas.style.width = rect.width + 'px';
+      canvas.style.height = rect.height + 'px';
+    }
+    function positionCanvas() {
+      const { rect, width, gutter, slot } = layout;
+      const top = layout.top - scrollY;
       const inset = 8;
-      const width = document.documentElement.clientWidth;
       const fullWidth = Math.min(220, Math.max(96, width * 0.18), innerHeight * 0.4);
       let dockWidth = fullWidth;
-      // All sections after the hero share the same gutter.
-      const bounds = work.getBoundingClientRect();
-      const distance = bounds.top - inset - 2 * fullWidth;
+      const distance = layout.workTop - scrollY - inset - 2 * fullWidth;
       if (distance < fullWidth) {
-        const gutter = width - bounds.right + parseFloat(getComputedStyle(work).paddingRight);
         const fit = Math.max(1, gutter - 2 * inset);
         const ease = THREE.MathUtils.smoothstep(distance, 0, fullWidth);
         dockWidth = Math.min(dockWidth, THREE.MathUtils.lerp(fit, fullWidth, ease));
       }
       const dockHeight = dockWidth * rect.height / rect.width;
-      const below = (rect.top + dockHeight + inset - innerHeight) / dockHeight;
-      const progress = Math.min(1, Math.max(0, below, (inset - rect.top) / rect.height));
+      const below = (top + dockHeight + inset - innerHeight) / dockHeight;
+      const progress = Math.min(1, Math.max(0, below, (inset - top) / rect.height));
       const blend = reduced.matches ? Number(progress >= 0.5) : progress * progress * (3 - 2 * progress);
       let scale = 1 + (dockWidth / rect.width - 1) * blend;
       let x = rect.left + (width - inset - dockWidth - rect.left) * blend;
-      let y = Math.min(Math.max(rect.top, inset), innerHeight - dockHeight - inset);
-      if (boot?.dialog.open) {
-        const slot = boot.slot.getBoundingClientRect();
+      let y = Math.min(Math.max(top, inset), innerHeight - dockHeight - inset);
+      if (slot) {
         const amount = 1 - boot.reveal;
         const fit = Math.min(slot.width / rect.width, slot.height / rect.height);
         x += (slot.x + (slot.width - rect.width * fit) / 2 - x) * amount;
@@ -294,74 +315,101 @@
         scale += (fit - scale) * amount;
       }
       canvas.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
-      const visible = !boot?.dialog.open && rect.top < inset && scrollY > 0;
+      // Only switch buffers at the endpoints. Reallocating on every scroll step stalls WebGL.
+      const docked = !slot && blend === 1 && distance <= 0;
+      const ratio = Math.min(devicePixelRatio, compact ? 1.5 : 2);
+      const pixels = Math.max(64, Math.round((docked ? dockWidth : rect.width) * ratio));
+      const rows = Math.round(pixels / aspect);
+      if (canvas.width !== pixels || canvas.height !== rows) renderer.setSize(pixels, rows, false);
+      const visible = !slot && top < inset && scrollY > 0;
       updateIndicator(x + rect.width * scale / 2, y + rect.height * scale * .95,
         visible ? THREE.MathUtils.smoothstep(blend, .8, 1) : 0);
     }
-    function schedulePosition() {
-      if (!positionFrame) positionFrame = requestAnimationFrame(positionCanvas);
+    // One render per tick, after Lenis and ScrollTrigger have updated the scene.
+    // Use native frames during boot, without GSAP, and for reduced-motion stills.
+    let ticker, frame = 0, lastTurn = 0, lastScroll = -1;
+    let dirty = true;
+    function invalidate() {
+      dirty = true;
+      if (!frame && !document.hidden && !reader.open && (!ticker || reduced.matches)) {
+        frame = requestAnimationFrame(render);
+      }
     }
     function resize() {
-      renderer.setSize(stage.clientWidth, stage.clientHeight, false);
-      canvas.style.width = stage.clientWidth + 'px';
-      canvas.style.height = stage.clientHeight + 'px';
-      positionCanvas();
-      draw();
+      layout = null;
+      invalidate();
     }
-    resize();
+    function render() {
+      frame = 0;
+      if (document.hidden || reader.open) return;
+      const now = performance.now();
+      const opening = boot?.dialog.open;
+      const moving = lastScroll !== scrollY || !layout || opening;
+      if (!layout) measure();
+      if (moving) {
+        positionCanvas();
+        lastScroll = scrollY;
+      }
+      if (!ticker && !reduced.matches) frame = requestAnimationFrame(render);
+      // Keep scroll and assembly at full speed. Only throttle idle rotation.
+      if (!dirty && !moving && compact && now - lastTurn < 32) return;
+      if (opening) {
+        chip.rotation.y = facing - 0.8 + 0.26 * boot.progress;
+      } else if (lastTurn && !reduced.matches) {
+        chip.rotation.y += Math.min(now - lastTurn, 100) * Math.PI * 2 / 48000;
+      }
+      lastTurn = now;
+      if (dirty || opening) updatePose();
+      dirty = false;
+      renderer.render(scene, camera);
+    }
+    function syncRotation() {
+      ticker?.remove(render);
+      cancelAnimationFrame(frame);
+      frame = lastTurn = 0;
+      if (!document.hidden && !reader.open && !reduced.matches) ticker?.add(render);
+      resize();
+    }
     new MutationObserver(() => {
       red.color.set(style.getPropertyValue('--red').trim());
-      draw();
+      invalidate();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     if (boot?.dialog.open) {
       boot.dialog.append(canvas);
       boot.finished.then(() => {
         document.body.append(canvas);
-        positionCanvas();
-        draw();
+        resize();
       });
     } else {
       document.body.append(canvas);
     }
     stage.classList.add('has-sculpture');
-    window.addEventListener('scroll', schedulePosition, { passive: true });
-    window.addEventListener('resize', schedulePosition);
-    reduced.addEventListener('change', schedulePosition);
-    new ResizeObserver(resize).observe(stage);
-    new ResizeObserver(schedulePosition).observe(document.body);
-    let lastTurnTime;
-    function turn(time) {
-      if (boot?.dialog.open) {
-        chip.rotation.y = facing - 0.8 + 0.26 * boot.progress;
-        positionCanvas();
-        draw();
-      } else if (lastTurnTime !== undefined) {
-        chip.rotation.y += Math.min(time - lastTurnTime, 100) * Math.PI * 2 / 48000;
-        renderer.render(scene, camera);
-      }
-      lastTurnTime = time;
-    }
-    function syncRotation() {
-      lastTurnTime = undefined;
-      renderer.setAnimationLoop(reduced.matches || document.hidden ? null : turn);
-    }
+    window.addEventListener('scroll', () => { if (reduced.matches) invalidate(); }, { passive: true });
+    window.addEventListener('resize', resize);
+    const observer = new ResizeObserver(resize);
+    observer.observe(stage);
+    observer.observe(stage.closest('.hero'));
+    observer.observe(document.body);
+    new MutationObserver(syncRotation).observe(reader, { attributes: true, attributeFilter: ['open'] });
     reduced.addEventListener('change', syncRotation);
     document.addEventListener('visibilitychange', syncRotation);
     syncRotation();
     await ready;
     await boot?.finished;
     const { gsap, ScrollTrigger } = window;
+    ticker = gsap?.ticker;
+    syncRotation();
     if (gsap && ScrollTrigger) {
       whileMatching('(prefers-reduced-motion: no-preference)', () => {
         const tween = gsap.to(pose, {
-          progress: 1, ease: 'none', onUpdate: draw,
+          progress: 1, ease: 'none', onUpdate: invalidate,
           scrollTrigger: { id: 'sculpture', start: 0, end: 'max', scrub: true }
         });
         return () => {
           tween.scrollTrigger.kill();
           tween.kill();
           pose.progress = 0;
-          draw();
+          invalidate();
         };
       });
     }

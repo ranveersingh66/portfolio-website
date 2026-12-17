@@ -87,44 +87,61 @@
   }
 
   function scene(id, art) {
-    const find = selector => art.querySelector(selector);
+    const nodes = new Map();
+    function find(selector) {
+      if (!nodes.has(selector)) nodes.set(selector, art.querySelector(selector));
+      return nodes.get(selector);
+    }
+    function text(selector, value) {
+      const node = find(selector);
+      if (node.textContent !== value) node.textContent = value;
+    }
+    // Only change discrete states when the timeline crosses their boundary.
+    let previous;
     switch (id) {
       case 'fitmart':
         return t => {
           const reps = clamp((t - .12) / .72) * 3;
           find('g').setAttribute('transform', 'translate(0 ' + 9 * Math.cos(reps * Math.PI * 2) + ')');
-          find('.demo-row span').textContent = Math.floor(reps) + ' / 3 sets';
+          text('.demo-row span', Math.floor(reps) + ' / 3 sets');
         };
       case 'resumerewriter':
         return t => {
           const rewrite = 'Built a Python tool to automate weekly sales reports.';
-          find('strong').textContent = t < .22 ? 'Matching role…' : rewrite.slice(0, Math.ceil((t - .22) * 90));
+          text('strong', t < .22 ? 'Matching role…' : rewrite.slice(0, Math.ceil((t - .22) * 90)));
         };
       case 'flowtrack':
         return t => {
           const day = 1 + Math.floor(clamp(t / .9) * 27);
+          if (previous === day) return;
+          previous = day;
           find('text').textContent = day;
           find('.cycle-marker').setAttribute('transform', 'rotate(' + (day - 28) * 360 / 28 + ' 237 150)');
         };
       case 'expense-tracker':
         return t => {
           const step = t >= .62 ? 2 : t >= .27 ? 1 : 0;
-          const amount = [0, 220, 254][step];
-          find('.demo-balance strong').textContent = '₹' + (1800 - amount).toLocaleString('en-IN');
-          find('.demo-balance span').textContent = 'Expenses ₹' + amount;
-          find('.demo-ring').style.backgroundImage = step ? 'conic-gradient(#e58270 ' + 220 / amount * 100 + '%, #73aba5 0)' : 'none';
           const receipt = find('.demo-receipt');
-          receipt.textContent = step === 1 ? '✓ Dining  −₹220' : '✓ Travel  −₹34';
+          if (previous !== step) {
+            previous = step;
+            const amount = [0, 220, 254][step];
+            text('.demo-balance strong', '₹' + (1800 - amount).toLocaleString('en-IN'));
+            text('.demo-balance span', 'Expenses ₹' + amount);
+            find('.demo-ring').style.backgroundImage = step ? 'conic-gradient(#e58270 ' + 220 / amount * 100 + '%, #73aba5 0)' : 'none';
+            receipt.textContent = step === 1 ? '✓ Dining  −₹220' : '✓ Travel  −₹34';
+          }
           receipt.style.opacity = step ? clamp((t - (step === 1 ? .27 : .62)) * 20) : 0;
         };
       case 'growthos':
         return t => {
-          find('.demo-email').textContent = 'alex@example.com'.slice(0, Math.floor(clamp((t - .12) * 2) * 16));
-          find('.demo-submit').textContent = t < .65 ? 'Book demo →' : '✓ Request sent';
+          text('.demo-email', 'alex@example.com'.slice(0, Math.floor(clamp((t - .12) * 2) * 16)));
+          text('.demo-submit', t < .65 ? 'Book demo →' : '✓ Request sent');
         };
       case 'clothing-store':
         return t => {
           const [name, color] = t < .36 ? ['Ink', '#111'] : t < .64 ? ['Sand', '#dbc7a6'] : ['Rust', '#aa4124'];
+          if (previous === name) return;
+          previous = name;
           find('svg').style.color = color;
           find('text').setAttribute('fill', name === 'Sand' ? '#111' : '#fff');
           find('.demo-shirt span').textContent = name + ' / XL';
@@ -133,7 +150,7 @@
         return t => {
           const progress = clamp((t - .1) / .7);
           find('path:last-child').style.strokeDashoffset = 1 - progress;
-          find('.demo-row span').textContent = (59.8 + .2 * Math.min(1, progress * 1.6)).toFixed(1) + ' kg';
+          text('.demo-row span', (59.8 + .2 * Math.min(1, progress * 1.6)).toFixed(1) + ' kg');
         };
       default: {
         const rows = art.querySelectorAll('.demo-row');

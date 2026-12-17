@@ -9,7 +9,7 @@
     const tick = seconds => lenis.raf(seconds * 1000);
     if (gsap) {
       gsap.ticker.lagSmoothing(0);
-      gsap.ticker.add(tick);
+      gsap.ticker.add(tick, false, true);
       if (ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
     }
     return () => {

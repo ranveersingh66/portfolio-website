@@ -109,6 +109,7 @@
     return path;
   }
 
+  let prepared = !('IntersectionObserver' in window);
   function draw() {
     const width = canvas.clientWidth;
     if (!width) return;
@@ -116,9 +117,11 @@
     const split = width < 535 ? Math.ceil(weeks / 2) : weeks;
     const heightPerRow = Math.ceil((width - 6) / (split + 3.2) * 10 + 42);
     const height = heightPerRow * Math.ceil(weeks / split);
+    // Reserve the final height immediately, but wait to paint the skyline.
+    canvas.style.height = height + 'px';
+    if (!prepared) return;
     const scale = Math.min(3, Math.max(2, devicePixelRatio));
     if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
-      canvas.style.height = height + 'px';
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
     }
@@ -274,5 +277,15 @@
     }, { threshold: .2 });
     observer.observe(canvas);
   }
-  refresh();
+  if (prepared) refresh();
+  else {
+    const nearby = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearby.disconnect();
+      prepared = true;
+      draw();
+      refresh();
+    }, { rootMargin: '900px 0px' });
+    nearby.observe(section);
+  }
 })();

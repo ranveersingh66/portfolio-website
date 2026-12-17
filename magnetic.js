@@ -11,7 +11,7 @@
   const root = document.documentElement;
   const returns = new WeakMap();
   const reach = 32;
-  let target, pointer, frame = 0;
+  let target, pointer, bounds, frame = 0;
   let x = 0, y = 0, vx = 0, vy = 0;
 
   function release() {
@@ -49,18 +49,28 @@
       return;
     }
 
-    // Measure resting positions so the moving control cannot chase its own bounds.
+    // Cache resting positions across pointer moves and spring animation frames.
+    if (!bounds) {
+      bounds = [];
+      for (const el of host.querySelectorAll(selector)) {
+        if (!reader.open && reader.contains(el)) continue;
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) continue;
+        bounds.push({
+          el, width: rect.width, height: rect.height,
+          cx: rect.left + rect.width / 2 - (target === el ? x : 0),
+          cy: rect.top + rect.height / 2 - (target === el ? y : 0)
+        });
+      }
+    }
     let nearest, distance = reach;
-    for (const el of host.querySelectorAll(selector)) {
-      if (!reader.open && reader.contains(el)) continue;
-      const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) continue;
-      const dx = pointer.x - rect.left - rect.width / 2 + (target === el ? x : 0);
-      const dy = pointer.y - rect.top - rect.height / 2 + (target === el ? y : 0);
-      const gap = Math.hypot(Math.max(0, Math.abs(dx) - rect.width / 2),
-        Math.max(0, Math.abs(dy) - rect.height / 2));
+    for (const { el, cx, cy, width, height } of bounds) {
+      const dx = pointer.x - cx;
+      const dy = pointer.y - cy;
+      const gap = Math.hypot(Math.max(0, Math.abs(dx) - width / 2),
+        Math.max(0, Math.abs(dy) - height / 2));
       if (gap < distance) {
-        nearest = { el, dx, dy, width: rect.width };
+        nearest = { el, dx, dy, width };
         distance = gap;
       }
     }
@@ -97,10 +107,20 @@
   }
   document.addEventListener('pointermove', follow, { passive: true });
   document.addEventListener('pointerleave', reset);
-  document.addEventListener('scroll', reset, true);
-  document.addEventListener('keydown', reset);
-  document.addEventListener('click', reset);
+  function invalidate() {
+    bounds = null;
+    reset();
+  }
+  const changes = new ResizeObserver(invalidate);
+  changes.observe(document.body);
+  changes.observe(document.querySelector('.project-detail'));
+  new MutationObserver(invalidate).observe(reader, { attributes: true, attributeFilter: ['open'] });
+  document.fonts.ready.then(invalidate);
+  document.addEventListener('scroll', invalidate, true);
+  document.addEventListener('keydown', invalidate);
+  document.addEventListener('click', invalidate);
   window.addEventListener('blur', reset);
-  window.addEventListener('resize', reset);
-  enabled.addEventListener('change', reset);
+  window.addEventListener('resize', invalidate);
+  window.addEventListener('hashchange', invalidate);
+  enabled.addEventListener('change', invalidate);
 })();
