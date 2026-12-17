@@ -357,12 +357,8 @@ html:has(.boot[open]) { overflow: hidden; padding-inline-end: var(--boot-gutter)
 
 figcaption { color: var(--muted); padding-top: .6rem; }
 main > section + section, footer { border-top: 1px solid var(--line); padding-block: clamp(2.5rem, 5vw, 5rem); }
-/* Keep the solid backgrounds above the video but below the floating processor. */
 #projects, #github-activity {
   padding-block: clamp(2rem, 4.5vw, 4.5rem);
-  background: var(--bg);
-  box-shadow: 0 0 0 100vmax var(--bg);
-  clip-path: inset(0 -100vmax);
 }
 /* Reserve only the space missing from the right viewport margin. */
 main:has(.has-sculpture) {
