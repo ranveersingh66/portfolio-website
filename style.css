@@ -11,6 +11,8 @@
   font-display: swap;
 }
 :root {
+  --nav-height: 76px;
+  scroll-padding-top: var(--nav-height);
   color-scheme: light;
   --bg: #FDFDFE;
   --cloud: #FDFDFE;
@@ -66,7 +68,7 @@
   ::view-transition-old(root) { animation: theme-fade .85s ease-in-out both; z-index: 1; mix-blend-mode: normal; }
   ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   @supports not selector(::view-transition-old(root)) {
-    body, .theme-toggle, p, .sculpture, .button, #contact, input, .code-backdrop {
+    body, .masthead, .theme-toggle, p, .sculpture, .button, #contact, input, .code-backdrop {
       transition: color .85s, background-color .85s, border-color .85s, filter .85s, opacity .85s;
     }
   }
@@ -134,7 +136,18 @@ a:hover, summary:hover { color: var(--link); }
   align-items: center;
 }
 .masthead, footer, .section-head { justify-content: space-between; gap: 1rem; }
-.masthead { min-height: 76px; border-bottom: 1px solid var(--line); }
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  min-height: var(--nav-height);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 740px), (max-height: 600px) {
+  :root { --nav-height: 60px; }
+  .masthead .wordmark { font-size: 2.1rem; }
+}
 .wordmark { font-size: 2.6rem; font-weight: 800; letter-spacing: -.12em; }
 nav, .meta, .byline, figcaption, .button, time, label, footer, summary { font-family: var(--mono); }
 nav { gap: clamp(1rem, 3vw, 3rem); font-size: .8rem; }

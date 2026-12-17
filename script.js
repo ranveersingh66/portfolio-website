@@ -254,6 +254,7 @@
     canvas.className = 'floating-sculpture';
     canvas.setAttribute('aria-hidden', 'true');
     const work = document.getElementById('projects');
+    const masthead = document.querySelector('.masthead');
     const indicator = document.querySelector('.processor-progress');
     const circuit = indicator.querySelector('path');
     const length = circuit.getTotalLength();
@@ -280,6 +281,7 @@
       const root = document.documentElement;
       layout = {
         rect, top: rect.top + scrollY, workTop: bounds.top + scrollY,
+        headerHeight: masthead.offsetHeight,
         width: root.clientWidth, range: Math.max(1, root.scrollHeight - innerHeight),
         gutter: root.clientWidth - bounds.right + parseFloat(getComputedStyle(work).paddingRight),
         slot: boot?.dialog.open ? boot.slot.getBoundingClientRect() : null
@@ -292,9 +294,10 @@
       const { rect, width, gutter, slot } = layout;
       const top = layout.top - scrollY;
       const inset = 8;
-      const fullWidth = Math.min(220, Math.max(96, width * 0.18), innerHeight * 0.4);
+      const dockTop = layout.headerHeight + inset;
+      const fullWidth = Math.min(220, Math.max(96, width * 0.18), (innerHeight - dockTop) * 0.4);
       let dockWidth = fullWidth;
-      const distance = layout.workTop - scrollY - inset - 2 * fullWidth;
+      const distance = layout.workTop - scrollY - dockTop - 2 * fullWidth;
       if (distance < fullWidth) {
         const fit = Math.max(1, gutter - 2 * inset);
         const ease = THREE.MathUtils.smoothstep(distance, 0, fullWidth);
@@ -302,11 +305,11 @@
       }
       const dockHeight = dockWidth * rect.height / rect.width;
       const below = (top + dockHeight + inset - innerHeight) / dockHeight;
-      const progress = Math.min(1, Math.max(0, below, (inset - top) / rect.height));
+      const progress = Math.min(1, Math.max(0, below, (dockTop - top) / rect.height));
       const blend = reduced.matches ? Number(progress >= 0.5) : progress * progress * (3 - 2 * progress);
       let scale = 1 + (dockWidth / rect.width - 1) * blend;
       let x = rect.left + (width - inset - dockWidth - rect.left) * blend;
-      let y = Math.min(Math.max(top, inset), innerHeight - dockHeight - inset);
+      let y = Math.min(Math.max(top, dockTop), innerHeight - dockHeight - inset);
       if (slot) {
         const amount = 1 - boot.reveal;
         const fit = Math.min(slot.width / rect.width, slot.height / rect.height);
@@ -321,7 +324,7 @@
       const pixels = Math.max(64, Math.round((docked ? dockWidth : rect.width) * ratio));
       const rows = Math.round(pixels / aspect);
       if (canvas.width !== pixels || canvas.height !== rows) renderer.setSize(pixels, rows, false);
-      const visible = !slot && top < inset && scrollY > 0;
+      const visible = !slot && top < dockTop && scrollY > 0;
       updateIndicator(x + rect.width * scale / 2, y + rect.height * scale * .95,
         visible ? THREE.MathUtils.smoothstep(blend, .8, 1) : 0);
     }
@@ -388,6 +391,7 @@
     window.addEventListener('resize', resize);
     const observer = new ResizeObserver(resize);
     observer.observe(stage);
+    observer.observe(masthead);
     observer.observe(stage.closest('.hero'));
     observer.observe(document.body);
     new MutationObserver(syncRotation).observe(reader, { attributes: true, attributeFilter: ['open'] });

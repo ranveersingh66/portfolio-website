@@ -194,7 +194,9 @@
     reader.close();
     opener.focus({ preventScroll: true });
     const bounds = opener.getBoundingClientRect();
-    if (bounds.bottom < 0 || bounds.top > innerHeight) opener.scrollIntoView({ block: 'center' });
+    if (bounds.top < document.querySelector('.masthead').offsetHeight || bounds.bottom > innerHeight) {
+      opener.scrollIntoView({ block: 'center' });
+    }
   }
 
   projects.forEach((project, i) => {

@@ -187,7 +187,7 @@
             { duration: 265, easing: 'ease-out' });
         }
       }
-      if (mobile.matches && detail.getBoundingClientRect().top < 0) {
+      if (mobile.matches && detail.getBoundingClientRect().top < document.querySelector('.masthead').offsetHeight) {
         detail.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' });
       }
     });
